@@ -93,8 +93,10 @@ Notes:
   The box can pick up a neighbour; check `target_name` when selecting files.
 - CDS (VizieR, SIMBAD) refuses scripted requests from here; the CfA VizieR mirror works. SIMBAD name resolution is
   not available, so matches use the GBS names/HD numbers and positions.
-- **SpArc search needs a login** (only bulk download by id is open). Its coverage of the GBS stars must be looked up
-  on the site by you (or in the browser pane after you sign in); not in the matrix yet.
+- SpArc (Kitt Peak FTS): its search has an open JSON API (`/search/dosearch`, no login); coverage is now in the
+  matrix (`scripts/catalog/sparc_coverage.py`): 636 spectra of 48 GBS stars, 47 with high-resolution scans
+  (Arcturus 223, α Tau 76, γ Dra 35, ε Eri 30, Pollux 28, 61 Cyg A/B 25 each, ...). With it, tier 1 grows to 50 stars
+  (26 below 5000 K).
 - The ESPRESSO-GBS page (Adibekyan+2020) is gone (404); the same spectra are in the ESO archive.
 - Counts are archive metadata only; nothing has been downloaded.
 
@@ -121,8 +123,7 @@ List: `data/catalogs/eso_batch1.csv` (`scripts/catalog/eso_batch1_list.py`); dow
 
 All 312 present and readable; header positions all within 5″ of the archive positions. Two files carry odd OBJECT
 names (ε Eri file labelled "HD-39060", ε Vir file "No-Name") but sit on the star (8″ and 0.2″).
-Not yet done: reduction (telluric masks, wavelength check against lab lines, continuum, merging of CRIRES+ settings),
-PEPSI and IAG downloads, SpArc coverage.
+Not yet done at the time: reduction, PEPSI and IAG downloads, SpArc coverage (all since done or settled, below).
 
 ## 8. Solar atlases downloaded (2026-12-27)
 Tempest `/home/group/davidnidever/sema/data/raw/solar/` (0.92 GB; list `data/catalogs/solar_batch.txt`, script
@@ -142,7 +143,11 @@ spectra at the same μ, not downloaded). Also available, not yet fetched: HARPS-
 
 **PEPSI stellar library (Paper II, 48 stars): not downloaded.** Every link on the Paper II page
 (`/files/misc/...awl.all6`) returns 404; the same names under `/files/` redirect to the PEPSI login
-(pepsi.aip.de/accounts/login). Getting them needs a PEPSI account (user's to make) or a note to the PEPSI team.
+(pepsi.aip.de/accounts/login).
+**Downloaded 2026-12-27** with the user's PEPSI account: the files are at `/files/misc/paperII/cont_v2/`
+(49 continuum-normalized deep spectra incl. the Sun, 510 MB) and `/files/misc/paperII/no-cont/` (48, not normalized,
+446 MB), plus `giants.csv`/`dwarfs.csv`. On Tempest in `data/raw/pepsi/`; list in
+`data/catalogs/pepsi_library_files.txt`; all 97 read as FITS (Arg, Fun, Var, Mask; 3823–9130 Å).
 For most tier-1 stars the ESPRESSO spectra (R 190k, S/N ~560) already cover the same ground; PEPSI matters most for
 the northern stars without ESPRESSO (61 Cyg A/B, μ Her, 70 Vir, η Boo, β Boo, α UMa, α Ari, γ Aql, β UMi, μ UMa).
 

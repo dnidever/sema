@@ -68,3 +68,34 @@ Use pixels with `(mask & (1|2|8)) == 0`.
 - The CRIRES+ zero points are per segment only (no dispersion term); residual ±0.3 km/s within a setting.
 - Multi-epoch co-adds of variable cool giants (ψ Phe, α Cet) average over the variability.
 - Not yet reduced: the solar atlases (IAG CLV and flux, PEPSI Sun), and the near-IR astrogf atlases already on hand.
+
+## PEPSI library (2026-12-27)
+Code: `python/sema/obs/pepsi.py`, `scripts/reduce/reduce_pepsi.py` (+ `.sbatch`); star map
+`data/catalogs/pepsi_library_files_map.csv` (GBS stars get their HIP/HD key, the 18 others `PEPSI_<name>`).
+Input: the 48 `cont_v2` deep spectra (Strassmeier+2018; per-star co-adds of 2–6 exposures from several nights,
+blue + red arms, continuum-normalized by PEPSI, 3823–9130 Å). Output `data/obs/<key>_PEPSI.npz`, same keys as the
+ESO products plus `flux_pepsi` (PEPSI's own normalization). Summary: `data/obs/pepsi_summary.csv`.
+Job time: 3 min on 1 core.
+
+- **The library is in air wavelengths, already in the stellar rest frame.** Read as vacuum, every star gives
+  RV = −83 km/s. The PEPSI Paper I solar files are vacuum, so the two products differ.
+- Residual RVs against the Arcturus template are +0.1–0.2 km/s for FGK stars, the template zero point (ESPRESSO
+  gives the same offset).
+- Wavelength QA: 30 Å chunk rms is 0.11–0.22 km/s for FGK stars, as good as ESPRESSO. It is worse for hot or
+  metal-poor stars, where the template matches poorly (32 Gem, α CMa, HD 140283, HD 84937, σ Boo). η Boo is
+  0.9 km/s (−0.8 km/s residual RV; it is a spectroscopic binary).
+- **HD 189333 is suspect:** residual RV −3.7 km/s, chunk rms 2.3 km/s, S/N 163. Check it before use.
+- Tellurics: the velocity is fitted freely (±250 km/s) from the O₂ A and B bands. The two bands agree within
+  ~1 km/s for most stars; up to 17 km/s where the co-add mixes nights (ζ Her, μ UMa, σ Boo, 16 Cyg B).
+  1–3% of pixels are masked and 1–16% corrected. For HD 140283 the tellurics sit at +166 km/s, the reverse of its
+  −170 km/s RV, as expected.
+- S/N per pixel at 5500–6500 Å: Arcturus 3190, α Tau 2470, β Gem 1880, α Ari 1770, ε Eri 1740, η Boo 1640,
+  τ Cet 1590, α Cet 1520, μ Her 1440.
+- **PEPSI vs ESPRESSO** for the 11 stars with both (5000–6800 Å, PEPSI smoothed to R = 140k): rms difference
+  0.4–1.7% per pixel, median offset ≤ 0.13%. α Cet is the exception at 5%: our ESPRESSO pseudo-continuum fails
+  at the TiO band heads (95th-percentile flux 1.3–1.4 at 7050 and 7300 Å; median 2.2 at 7500–7600 Å), and PEPSI
+  is fine there.
+- Pseudo-continuum failures over all 128 products (a 50 Å chunk with 95th-percentile flux > 1.25 or < 0.6): 7.
+  They are α Cet ESPRESSO (TiO), the 32 Gem PEPSI blue edge (Balmer lines of an A star), and single chunks in
+  HIP108870 ESPRESSO 3800 Å and the UVES products of HIP16537, HIP17378, HIP56343 and HIP671. For M giants a
+  percentile continuum is a known weak point; the SEMA forward model fits its own continuum anyway.

@@ -1,0 +1,642 @@
+{
+ "iag_flux": {
+  "product": "IAG flux atlas V1, Reiners+2016",
+  "frame": {
+   "dv_raw": 0.0,
+   "cc_raw": 1.0000000000000002,
+   "dv": 0.0,
+   "cc": 1.0000000000000002
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": -0.1997189223204008,
+   "dv_tell_bands": [
+    -0.07631694783895633,
+    -0.3231208968018453
+   ],
+   "s_d": 3.0,
+   "s_w": 24.061513178605956,
+   "R": 141421.35623730952,
+   "chi": 0.0012382313607866807,
+   "chi_none": 0.0523698317216294,
+   "nsel": 177398
+  },
+  "wq_median": 0.0,
+  "wq_rms": 0.5542866718255373,
+  "frac_tell_masked": 0.20166931209317804,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "telfree": {
+  "product": "IAG telluric-free flux atlas, Baker+2020",
+  "flags": "flags>0 marked bad",
+  "frame": {
+   "dv_raw": -0.09570116813087985,
+   "cc_raw": 0.9638157304295408,
+   "dv": -0.09570116813087985,
+   "cc": 0.9638157304295408
+  },
+  "telluric": {
+   "note": "telluric-corrected product"
+  },
+  "wq_median": -0.056485607488328586,
+  "wq_rms": 1.0576115333899503,
+  "frac_tell_masked": 0.0,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "telluric_check": {
+  "n_emp_T_lt_0p98": 17881,
+  "frac_caught_by_mask": 0.7606957105307309,
+  "frac_mask_pixels_with_emp_T_gt_0p995": 0.16261966437661898,
+  "rms_emp_minus_model_where_model_lt_0p99": 0.0066945346366654385
+ },
+ "iag23": {
+  "product": "IAG23 atlas (IAG solar-lib)",
+  "frame": {
+   "dv_raw": 0.14359390419909954,
+   "cc_raw": 0.9983561083982758,
+   "dv": 0.14359390419909954,
+   "cc": 0.9983561083982758
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.22028567400695787,
+   "dv_tell_bands": [
+    0.4138783932292047,
+    0.026692954784711016
+   ],
+   "s_d": 2.3000000000000003,
+   "s_w": 19.298547214807595,
+   "R": 70710.67811865475,
+   "chi": 0.002029104278133976,
+   "chi_none": 0.04869650989808619,
+   "nsel": 120274
+  },
+  "wq_median": 0.14696244256135405,
+  "wq_rms": 0.4089161369083967,
+  "frac_tell_masked": 0.16403526315789474,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "pepsi": {
+  "product": "PEPSI Sun-as-a-star, Strassmeier+2018, 3 days",
+  "days": [
+   {
+    "file": "pepsib.20161115.070.dxt.all6.gz",
+    "frame": {
+     "dv_raw": -84.04718339411824,
+     "cc_raw": 0.9940036292146576,
+     "converted": "air->vac",
+     "dv": -0.6338543868151242,
+     "cc": 0.9993305942220378
+    },
+    "dv_to_day1": 0.0
+   },
+   {
+    "file": "pepsib.20161116.070.dxt.all6.gz",
+    "frame": {
+     "dv_raw": -84.04940892261368,
+     "cc_raw": 0.9940014616034969,
+     "converted": "air->vac",
+     "dv": -0.6361130030703813,
+     "cc": 0.9993350518324765
+    },
+    "dv_to_day1": 0.02202030069747757
+   },
+   {
+    "file": "pepsib.20161117.040.dxt.all6.gz",
+    "frame": {
+     "dv_raw": -84.06782564572883,
+     "cc_raw": 0.9940271020857736,
+     "converted": "air->vac",
+     "dv": -0.6545183350939976,
+     "cc": 0.9993160169947706
+    },
+    "dv_to_day1": 0.009004976650648628
+   }
+  ],
+  "frame": {
+   "dv_raw": -0.6559290871107089,
+   "cc_raw": 0.9992750795002904,
+   "dv": -0.6559290871107089,
+   "cc": 0.9992750795002904
+  },
+  "telluric": {
+   "dv_tell": -0.29249609696864093,
+   "dv_tell_bands": [
+    -0.11755303830915138,
+    -0.4674391556281305
+   ],
+   "s_d": 2.5,
+   "s_w": 7.986037420367594,
+   "R": 168179.28305074293,
+   "chi": 0.0015731486103682478,
+   "chi_none": 0.05766849970088446,
+   "nsel": 14904
+  },
+  "wq_median": -0.6539230084881353,
+  "wq_rms": 0.44314587124661736,
+  "frac_tell_masked": 0.1168989764624019,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu1.00": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 1.0,
+  "nr_obs": 17,
+  "exptime": 170.0,
+  "frame": {
+   "dv_raw": -0.05896408180426671,
+   "cc_raw": 0.9962242562632001,
+   "dv": -0.05896408180426671,
+   "cc": 0.9962242562632001
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.9350678520993864,
+   "dv_tell_bands": [
+    1.9196066587239118,
+    -0.04947095452513911
+   ],
+   "s_d": 2.3000000000000003,
+   "s_w": 0.0,
+   "R": 84089.64152537145,
+   "chi": 0.0036005359627413135,
+   "chi_none": 0.06340380176591183,
+   "nsel": 47520
+  },
+  "wq_median": -0.03370353402776252,
+  "wq_rms": 0.39299025824581685,
+  "frac_tell_masked": 0.038740779278742296,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu0.99": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 0.99,
+  "nr_obs": 12,
+  "exptime": 120.0,
+  "frame": {
+   "dv_raw": -0.04824755866811571,
+   "cc_raw": 0.996297326726096,
+   "dv": -0.04824755866811571,
+   "cc": 0.996297326726096
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.6937426143773554,
+   "dv_tell_bands": [
+    1.6465826961450654,
+    -0.2590974673903545
+   ],
+   "s_d": 2.4000000000000004,
+   "s_w": 0.0,
+   "R": 84089.64152537145,
+   "chi": 0.003526216082183511,
+   "chi_none": 0.06383572031234841,
+   "nsel": 47519
+  },
+  "wq_median": -0.02293313464170943,
+  "wq_rms": 0.3950524842959901,
+  "frac_tell_masked": 0.03903525288545977,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu0.98": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 0.98,
+  "nr_obs": 5,
+  "exptime": 50.0,
+  "frame": {
+   "dv_raw": -0.04655493733159877,
+   "cc_raw": 0.9902433818311941,
+   "dv": -0.04655493733159877,
+   "cc": 0.9902433818311941
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.5335026872988873,
+   "dv_tell_bands": [
+    1.5951838459244525,
+    -0.5281784713266781
+   ],
+   "s_d": 2.7,
+   "s_w": 0.0,
+   "R": 70710.67811865475,
+   "chi": 0.0035774002255044308,
+   "chi_none": 0.06359417932825835,
+   "nsel": 47523
+  },
+  "wq_median": -0.025035994021310265,
+  "wq_rms": 0.39397023994672037,
+  "frac_tell_masked": 0.040153936801595576,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu0.97": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 0.97,
+  "nr_obs": 4,
+  "exptime": 40.0,
+  "frame": {
+   "dv_raw": -0.003031911411349921,
+   "cc_raw": 0.9972741254992317,
+   "dv": -0.003031911411349921,
+   "cc": 0.9972741254992317
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.5320339019074274,
+   "dv_tell_bands": [
+    1.4401421274155113,
+    -0.3760743236006565
+   ],
+   "s_d": 2.5,
+   "s_w": 0.0,
+   "R": 84089.64152537145,
+   "chi": 0.0031899197325369576,
+   "chi_none": 0.06407091267575711,
+   "nsel": 47544
+  },
+  "wq_median": 0.004549527537626961,
+  "wq_rms": 0.39738960913121235,
+  "frac_tell_masked": 0.03931104228656782,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu0.95": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 0.95,
+  "nr_obs": 10,
+  "exptime": 100.0,
+  "frame": {
+   "dv_raw": -0.044847913083637496,
+   "cc_raw": 0.9971882250852914,
+   "dv": -0.044847913083637496,
+   "cc": 0.9971882250852914
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.6029240540553665,
+   "dv_tell_bands": [
+    1.417179215555486,
+    -0.21133110744475303
+   ],
+   "s_d": 2.4000000000000004,
+   "s_w": 0.0,
+   "R": 84089.64152537145,
+   "chi": 0.0028253194491315403,
+   "chi_none": 0.06253849110719126,
+   "nsel": 48183
+  },
+  "wq_median": -0.02676085370887,
+  "wq_rms": 0.3940537464348308,
+  "frac_tell_masked": 0.0390363055167617,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu0.90": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 0.9,
+  "nr_obs": 12,
+  "exptime": 120.0,
+  "frame": {
+   "dv_raw": -0.0531343076609464,
+   "cc_raw": 0.9974277271579675,
+   "dv": -0.0531343076609464,
+   "cc": 0.9974277271579675
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.4922603264554492,
+   "dv_tell_bands": [
+    1.2987952679053916,
+    -0.31427461499449316
+   ],
+   "s_d": 2.2,
+   "s_w": 0.0,
+   "R": 100000.0,
+   "chi": 0.0027916669752662973,
+   "chi_none": 0.06277646477437698,
+   "nsel": 48214
+  },
+  "wq_median": -0.020655287671767542,
+  "wq_rms": 0.3998340147254459,
+  "frac_tell_masked": 0.03816814785048741,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu0.80": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 0.8,
+  "nr_obs": 15,
+  "exptime": 150.0,
+  "frame": {
+   "dv_raw": -0.03036921144326825,
+   "cc_raw": 0.9988149353641873,
+   "dv": -0.03036921144326825,
+   "cc": 0.9988149353641873
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.8907504873031672,
+   "dv_tell_bands": [
+    1.425273048173077,
+    0.35622792643325724
+   ],
+   "s_d": 2.4000000000000004,
+   "s_w": 7.986037420367594,
+   "R": 100000.0,
+   "chi": 0.0022457101862968353,
+   "chi_none": 0.06312344670602324,
+   "nsel": 49500
+  },
+  "wq_median": -0.01148768997878696,
+  "wq_rms": 0.40141731130207675,
+  "frac_tell_masked": 0.11299444394883054,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu0.70": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 0.7,
+  "nr_obs": 5,
+  "exptime": 50.0,
+  "frame": {
+   "dv_raw": -0.007568525399050974,
+   "cc_raw": 0.9987403758036069,
+   "dv": -0.007568525399050974,
+   "cc": 0.9987403758036069
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.38861162713993014,
+   "dv_tell_bands": [
+    1.0471263544916811,
+    -0.2699031002118209
+   ],
+   "s_d": 2.4000000000000004,
+   "s_w": 3.3047458427635514,
+   "R": 84089.64152537145,
+   "chi": 0.0022563862866105885,
+   "chi_none": 0.06220537139731239,
+   "nsel": 48533
+  },
+  "wq_median": -0.004511615765295418,
+  "wq_rms": 0.40157596662231054,
+  "frac_tell_masked": 0.07971313691759555,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu0.60": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 0.6,
+  "nr_obs": 31,
+  "exptime": 310.0,
+  "frame": {
+   "dv_raw": -0.0192719742502099,
+   "cc_raw": 0.9988688516115192,
+   "dv": -0.0192719742502099,
+   "cc": 0.9988688516115192
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.7148722213241071,
+   "dv_tell_bands": [
+    1.1758684477201267,
+    0.25387599492808754
+   ],
+   "s_d": 2.3000000000000003,
+   "s_w": 9.95702642774973,
+   "R": 100000.0,
+   "chi": 0.001986372812232243,
+   "chi_none": 0.06276725757213955,
+   "nsel": 49926
+  },
+  "wq_median": -0.008604850486085416,
+  "wq_rms": 0.4022721786500064,
+  "frac_tell_masked": 0.123561546431172,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu0.50": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 0.5,
+  "nr_obs": 8,
+  "exptime": 80.0,
+  "frame": {
+   "dv_raw": -0.031223175298183654,
+   "cc_raw": 0.9986408081266835,
+   "dv": -0.031223175298183654,
+   "cc": 0.9986408081266835
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.362582139574315,
+   "dv_tell_bands": [
+    0.83350889322664,
+    -0.10834461407800998
+   ],
+   "s_d": 2.4000000000000004,
+   "s_w": 6.405204821167169,
+   "R": 84089.64152537145,
+   "chi": 0.0020163392432742053,
+   "chi_none": 0.06292674212520975,
+   "nsel": 49870
+  },
+  "wq_median": -0.009198752135875725,
+  "wq_rms": 0.40424367481549106,
+  "frac_tell_masked": 0.1041581304847025,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu0.40": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 0.4,
+  "nr_obs": 15,
+  "exptime": 150.0,
+  "frame": {
+   "dv_raw": 0.09081467072848155,
+   "cc_raw": 0.9983578921533256,
+   "dv": 0.09081467072848155,
+   "cc": 0.9983578921533256
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.5884622267198373,
+   "dv_tell_bands": [
+    0.9664767718841788,
+    0.2104476815554957
+   ],
+   "s_d": 2.3000000000000003,
+   "s_w": 7.986037420367594,
+   "R": 84089.64152537145,
+   "chi": 0.0018500392662568843,
+   "chi_none": 0.06273997277239493,
+   "nsel": 49983
+  },
+  "wq_median": 0.06973335308670195,
+  "wq_rms": 0.41143807627782286,
+  "frac_tell_masked": 0.11389891739502174,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu0.35": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 0.35,
+  "nr_obs": 4,
+  "exptime": 40.0,
+  "frame": {
+   "dv_raw": 0.115285526490374,
+   "cc_raw": 0.9977254748176404,
+   "dv": 0.115285526490374,
+   "cc": 0.9977254748176404
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.457459349882228,
+   "dv_tell_bands": [
+    0.9682314751075056,
+    -0.05331277534304969
+   ],
+   "s_d": 2.0,
+   "s_w": 9.95702642774973,
+   "R": 70710.67811865475,
+   "chi": 0.0019228450637808379,
+   "chi_none": 0.06067551172311415,
+   "nsel": 48918
+  },
+  "wq_median": 0.0871303672073638,
+  "wq_rms": 0.41348681466151155,
+  "frac_tell_masked": 0.12549049329197545,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu0.30": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 0.3,
+  "nr_obs": 13,
+  "exptime": 130.0,
+  "frame": {
+   "dv_raw": 0.1549055890506697,
+   "cc_raw": 0.9967658689483981,
+   "dv": 0.1549055890506697,
+   "cc": 0.9967658689483981
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 1.0648343651817047,
+   "dv_tell_bands": [
+    1.3410329834748802,
+    0.7886357468885294
+   ],
+   "s_d": 2.3000000000000003,
+   "s_w": 12.414464153405264,
+   "R": 84089.64152537145,
+   "chi": 0.0017817916918690824,
+   "chi_none": 0.06243720540877273,
+   "nsel": 50141
+  },
+  "wq_median": 0.13638640466844465,
+  "wq_rms": 0.4180760166304853,
+  "frac_tell_masked": 0.136574437743569,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "clv_mu0.20": {
+  "product": "IAG CLV, Ellwarth+2023",
+  "mu": 0.2,
+  "nr_obs": 15,
+  "exptime": 150.0,
+  "frame": {
+   "dv_raw": 0.259544755857037,
+   "cc_raw": 0.9950941904624012,
+   "dv": 0.259544755857037,
+   "cc": 0.9950941904624012
+  },
+  "err": "estimated from second differences",
+  "telluric": {
+   "dv_tell": 0.8987936106829705,
+   "dv_tell_bands": [
+    1.1524812263205884,
+    0.6451059950453526
+   ],
+   "s_d": 2.3000000000000003,
+   "s_w": 9.95702642774973,
+   "R": 100000.0,
+   "chi": 0.001682624037111428,
+   "chi_none": 0.06275151442102182,
+   "nsel": 50383
+  },
+  "wq_median": 0.2388420065814591,
+  "wq_rms": 0.4311234213850306,
+  "frac_tell_masked": 0.12356417800942684,
+  "wave": "air (A), atlas frame (as delivered: solar lines include gravitational redshift and convective shifts)",
+  "mask_bits": {
+   "bad": 1,
+   "telluric_T<0.99": 2
+  }
+ },
+ "iag23_vs": {
+  "5200": {
+   "rms_vs_mu1": 0.028149023333436857,
+   "rms_vs_flux": 0.012149409967621462
+  },
+  "6100": {
+   "rms_vs_mu1": 0.01843436254926091,
+   "rms_vs_flux": 0.00782511863504131
+  }
+ }
+}
