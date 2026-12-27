@@ -1,0 +1,202 @@
+Name,HD,HIP,Teff,e_Teff,logg,e_logg,[Fe/H],loggSeis,ThetaLD,GBSV1,GBSV2,seismic,eso_ESPRESSO_n,eso_ESPRESSO_snr,eso_HARPS_n,eso_HARPS_snr,eso_UVES_n,eso_UVES_snr,eso_FEROS_n,eso_FEROS_snr,eso_CRIRES_n,eso_CRIRES_snr,eso_NIRPS_n,eso_NIRPS_snr,pepsi_snr584,igrins,crirespop,local_gbs42k,local_atlas,opt_hiR,nir_hiR,tier
+* psi Phe,HD11695,HIP8837,3362,183,0.44,0.06,-1.24,,8.13,1.0,,False,3,453.0,6,331.0,13,248.0,0,,6,290.0,0,,,False,False,False,,True,True,1
+* alf Cet,HD18884,HIP14135,3738,170,0.66,0.07,-0.24,,12.2,1.0,1.0,False,5,564.0,2,148.0,59,412.0,16,84.0,6,339.0,0,,1830.0,False,False,True,,True,True,1
+* gam Sge,HD189319,HIP98337,3904,30,1.06,0.04,-0.26,,6.089,1.0,1.0,False,1,430.0,0,,4,115.0,1,86.0,12,274.0,0,,670.0,False,False,True,,True,True,1
+* alf Tau,HD29139,HIP21421,3921,80,1.17,0.05,-0.2,,20.58,1.0,1.0,False,1,506.0,3,372.0,92,512.0,11,209.0,0,,0,,2680.0,False,False,True,SpArc FTS H band,True,True,1
+*  61 Cyg B,HD201092,HIP104217,4174,47,4.68,0.02,-0.21,,1.581,1.0,1.0,False,0,,0,,0,,0,,0,,0,,540.0,True,False,True,,True,True,1
+*   7 Psc,HD220009,HIP115227,4227,77,1.66,0.04,-0.66,,2.045,1.0,,False,1,315.0,3,332.0,4,243.0,0,,13,239.0,0,,1030.0,False,False,True,,True,True,1
+* bet Ara,HD157244,HIP85258,4232,17,0.97,0.06,0.5,,5.997,1.0,,False,2,574.0,4,313.0,8,383.0,0,,6,282.0,0,,,False,False,True,,True,True,1
+Arcturus,HD124897,HIP69673,4277,23,1.58,0.07,-0.55,1.41,21.05,1.0,1.0,True,2,424.0,3,379.0,49,531.0,6,205.0,6,556.0,0,,3000.0,False,False,True,Hinkle optical+IR atlases,True,True,1
+* mu. Leo,HD85503,HIP48455,4519,23,2.43,0.06,0.27,,2.887,1.0,1.0,False,2,528.0,0,,6,225.0,0,,6,244.0,0,,940.0,True,False,True,SpArc FTS H band,True,True,1
+* c Vir,HD107328,HIP60172,4576,87,1.77,0.22,-0.38,,1.74,1.0,1.0,False,1,475.0,1,321.0,55,366.0,0,,6,158.0,0,,1110.0,False,False,True,,True,True,1
+,HD16160,HIP12114,4583,76,4.52,0.01,-0.13,,1.03,,,False,5,1017.0,235,317.0,6,358.0,5,181.0,6,214.0,4,254.0,,False,False,False,,True,True,1
+,HD36874,HIP26019,4616,32,2.47,0.1,0.0,,1.118,,,False,1,546.0,3,153.0,0,,2,90.0,6,293.0,0,,,False,False,True,,True,True,1
+* rho01 Eri,HD18784,HIP14060,4652,80,2.3,0.12,0.0,,1.036,,,False,1,593.0,1,101.0,0,,0,,9,212.0,0,,,False,False,True,,True,True,1
+* eps Ind,HD209100,HIP108870,4676,35,4.59,0.01,-0.13,,1.817,,,False,724,1399.0,4696,422.0,87,2346.0,336,218.0,6,385.0,0,,,False,True,True,,True,True,1
+,HD360,HIP671,4679,79,2.32,0.11,-0.09,,0.906,,,False,1,624.0,3,135.0,1,106.0,0,,6,225.0,0,,,False,False,True,,True,True,1
+* del Ari,HD19787,HIP14838,4703,161,2.36,0.23,0.11,,1.87,,,False,1,598.0,2,106.0,4,267.0,0,,6,212.0,0,,,False,False,True,,True,True,1
+,HD10142,HIP7643,4705,28,2.38,0.1,-0.13,,0.964,,,False,1,578.0,2,111.0,2,146.0,0,,6,212.0,0,,,False,False,True,,True,True,1
+* iot Eri,HD16815,HIP12486,4720,23,2.37,0.06,-0.36,,2.248,,,False,1,556.0,7,166.0,3,239.0,0,,6,219.0,0,,,False,False,True,,True,True,1
+Pollux,HD62509,HIP37826,4810,14,2.55,0.03,0.02,2.83,8.018,1.0,1.0,True,1,408.0,2,258.0,11,425.0,0,,6,204.0,0,,1850.0,False,False,True,,True,True,1
+,HD60060,HIP36444,4814,32,2.59,0.04,-0.08,,0.948,,,False,1,636.0,4,165.0,2,132.0,0,,12,175.0,0,,,False,False,True,,True,True,1
+*  60 Eri,HD30814,HIP22479,4901,27,2.73,0.04,-0.02,,1.31,,,False,1,567.0,6,184.0,0,,0,,6,246.0,0,,,False,False,True,,True,True,1
+* eps Vir,HD113226,HIP63608,4950,10,2.72,0.02,0.06,,3.318,1.0,1.0,False,2,565.0,16,288.0,8,382.0,3,125.0,6,326.0,0,,450.0,True,False,True,,True,True,1
+* del Eri,HD23249,HIP17378,4954,38,3.79,0.1,0.09,3.75,2.411,1.0,1.0,True,2,565.0,1217,609.0,10,213.0,6,105.0,6,249.0,0,,,False,False,False,,True,True,1
+* ksi Hya,HD100407,HIP56343,5034,34,2.78,0.07,-0.09,2.87,2.386,1.0,1.0,True,1,453.0,67,357.0,5,612.0,1,112.0,6,238.0,0,,,False,False,True,,True,True,1
+* eps Eri,HD22049,HIP16537,5062,29,4.6,0.01,-0.08,,2.144,1.0,1.0,False,16,1548.0,966,607.0,115,1262.0,10,275.0,12,351.0,719,352.0,1800.0,False,False,True,SpArc FTS H band,True,True,1
+,HD4628,HIP3765,5093,33,4.64,0.01,-0.26,,0.868,,,False,18,1169.0,183,303.0,0,,7,221.0,6,215.0,0,,,False,False,False,,True,True,1
+* eps For,HD18907,HIP14086,5143,56,3.53,0.03,-0.63,,0.788,1.0,1.0,False,2,407.0,9,269.0,16,298.0,9,249.0,6,189.0,0,,,False,False,False,,True,True,1
+* rho01 Cnc,HD75732,HIP43587,5169,44,4.41,0.02,0.32,,0.724,,,False,4,2569.0,88,135.0,12,1950.0,13,126.0,11,1378.0,0,,,True,False,False,,True,True,1
+* omi02 Eri,nan,HIP19849,5181,21,4.51,0.01,-0.29,,1.504,,,False,5,1782.0,872,611.0,0,,6,183.0,6,252.0,42,245.0,,False,False,False,,True,True,1
+* alf Cen B,HD128621,HIP71681,5207,12,4.53,0.01,0.24,4.53,5.999,1.0,1.0,True,147,2595.0,28259,607.0,455,3904.0,19,246.0,12,302.0,248,403.0,,False,False,False,,True,True,1
+,HD69830,HIP40693,5317,58,4.45,0.03,-0.03,,0.674,,,False,42,1053.0,754,403.0,2,532.0,56,201.0,6,196.0,0,,,False,False,False,,True,True,1
+* tau Cet,HD10700,HIP8102,5397,15,4.5,0.01,-0.51,4.58,2.054,1.0,1.0,True,129,2699.0,12922,606.0,14,651.0,480,327.0,29,533.0,70,471.0,1650.0,False,False,False,,True,True,1
+*  70 Vir,HD117176,HIP65721,5473,22,3.94,0.08,-0.06,,0.998,,,False,0,,0,,0,,1,105.0,6,168.0,0,,910.0,False,False,False,,True,True,1
+* mu. Her,HD161797,HIP86974,5665,16,4.05,0.04,0.25,4.02,1.88,,,True,0,,0,,0,,0,,6,128.0,0,,1500.0,False,False,False,,True,True,1
+*  51 Peg,HD217014,HIP113357,5746,72,4.33,0.02,0.18,,0.685,,,False,3,2696.0,309,416.0,19,1159.0,1,101.0,7,450.0,0,,1120.0,False,False,False,,True,True,1
+* alf Cen A,HD128620,HIP71683,5804,13,4.29,0.01,0.2,4.32,8.502,1.0,1.0,True,51,2495.0,25993,607.0,455,3904.0,9,246.0,12,302.0,0,,,False,False,False,,True,True,1
+*  18 Sco,HD146233,HIP79672,5824,30,4.42,0.01,0.03,4.44,0.676,1.0,1.0,True,1,475.0,5521,460.0,26,462.0,17,263.0,2,202.0,0,,1040.0,False,True,False,,True,True,1
+* bet Hyi,HD2151,HIP2021,5917,25,3.97,0.04,-0.12,3.94,2.257,1.0,1.0,True,1,433.0,2885,432.0,16,340.0,0,,6,262.0,0,,,False,False,False,,True,True,1
+,HD22879,HIP17147,5962,86,4.28,0.04,-0.84,,0.382,1.0,1.0,False,27,673.0,220,308.0,44,567.0,4,358.0,13,219.0,2,387.0,540.0,False,False,False,,True,True,1
+* mu. Ara,HD160691,HIP86796,5974,61,4.3,0.03,0.29,4.25,0.763,1.0,1.0,True,1,394.0,3020,482.0,17,538.0,5,220.0,6,208.0,0,,,False,False,False,,True,True,1
+* bet Vir,HD102870,HIP57757,6093,13,4.08,0.02,0.13,4.1,1.431,1.0,1.0,True,2,611.0,181,289.0,36,327.0,174,322.0,6,193.0,0,,330.0,False,False,False,,True,True,1
+* eta Boo,HD121370,HIP67927,6161,18,3.82,0.05,0.25,3.83,2.134,1.0,1.0,True,2,826.0,5176,414.0,6,221.0,1,242.0,6,154.0,0,,1700.0,False,False,False,,True,True,1
+,HD84937,HIP48152,6484,106,4.16,0.05,-2.12,,0.153,1.0,1.0,False,9,550.0,8,217.0,20,349.0,0,,3,99.0,0,,230.0,False,False,False,,True,True,1
+Procyon,HD61421,HIP37279,6582,5,3.98,0.02,-0.02,3.97,5.406,1.0,1.0,True,1,324.0,5713,622.0,49,648.0,9,398.0,6,401.0,0,,1040.0,False,False,False,,True,True,1
+* bet Cnc,HD69267,HIP40526,4080,15,1.28,0.05,-0.2,,5.03,,,False,0,,0,,1,614.0,0,,6,436.0,0,,,False,False,True,,False,True,2
+* s Her,HD148897,HIP80843,4227,51,1.11,0.07,-0.92,,1.917,,,False,0,,0,,4,168.0,0,,8,251.0,0,,,False,False,True,,False,True,2
+,HD221170,HIP115949,4380,19,1.22,0.02,-2.1,,0.596,,,False,0,,0,,1,32.0,0,,8,284.0,0,,,False,False,True,,False,True,2
+* mu.02 Pav,HD188887,HIP98624,4381,28,2.35,0.1,0.11,,1.595,,,False,0,,0,,1,356.0,1,68.0,7,141.0,0,,,False,False,True,,False,True,2
+*  61 Cyg A,HD201091,HIP104214,4398,34,4.63,0.01,-0.13,,1.775,1.0,1.0,False,0,,0,,0,,0,,0,,0,,990.0,False,False,True,,True,False,2
+,HD36848,HIP25993,4537,163,2.71,0.13,0.19,,1.386,,,False,0,,6,145.0,0,,1,53.0,6,279.0,0,,,False,False,True,,False,True,2
+,HD60341,HIP36732,4563,53,2.4,0.08,0.01,,1.19,,,False,0,,3,154.0,0,,0,,6,192.0,0,,,False,False,True,,False,True,2
+* lam02 Scl,HD4211,HIP3456,4572,35,2.34,0.1,0.01,,1.1,,,False,0,,10,126.0,0,,1,38.0,6,201.0,0,,,False,False,True,,False,True,2
+* bet Oph,HD161096,HIP86742,4577,18,2.33,0.07,0.06,2.55,4.498,,,True,0,,0,,2,370.0,1,93.0,6,241.0,0,,,False,False,True,,False,True,2
+* gam Pic,HD39523,HIP27530,4583,80,2.36,0.13,0.15,2.47,1.939,,,True,0,,1,174.0,0,,1,56.0,6,201.0,0,,,False,False,True,,False,True,2
+,HD3750,HIP3137,4610,51,2.4,0.13,0.03,,1.003,,,False,0,,3,132.0,3,392.0,3,72.0,6,315.0,0,,,False,False,True,,False,True,2
+* psi01 Aqr,HD219449,HIP114855,4631,69,2.32,0.11,-0.03,,2.22,,,False,0,,25,174.0,4,393.0,0,,6,321.0,0,,,False,False,True,,False,True,2
+,HD122563,HIP68594,4642,35,1.32,0.03,-2.67,1.38,0.925,1.0,1.0,True,2,661.0,1,318.0,13,356.0,0,,0,,0,,770.0,False,False,True,,True,False,2
+,HD22798,HIP17086,4652,88,2.4,0.25,0.24,,0.792,,,False,0,,2,194.0,0,,0,,6,150.0,0,,,False,False,True,,False,True,2
+,HD131977,HIP73184,4657,70,4.6,0.02,0.02,,1.13,,,False,2369,205.0,423,277.0,6,160.0,77,169.0,0,,7,178.0,,False,False,False,,True,False,2
+* W Pup,HD62713,HIP37664,4661,32,2.29,0.08,0.02,,1.446,,,False,0,,7,175.0,0,,1,45.0,0,,0,,,False,False,True,,False,False,2
+*  63 Cet,HD13468,HIP10234,4676,80,2.37,0.09,-0.13,,0.886,,,False,0,,1,96.0,0,,1,121.0,6,211.0,0,,,False,False,True,,False,True,2
+,HD8651,HIP6592,4685,43,2.39,0.08,-0.2,,1.228,,,False,1,610.0,29,256.0,2,160.0,0,,0,,130,259.0,,False,False,True,,True,False,2
+,HD15248,HIP11095,4721,52,2.59,0.06,0.06,,0.949,,,False,0,,1,102.0,0,,1,45.0,6,124.0,0,,,False,False,True,,False,True,2
+* del Phe,HD9362,HIP7083,4750,28,2.4,0.05,-0.31,,2.301,,,False,0,,11,271.0,2,163.0,1,162.0,6,167.0,0,,,False,False,True,,False,True,2
+,HD220572,HIP115620,4756,41,2.61,0.06,0.08,,1.092,,,False,0,,3,106.0,0,,1,37.0,6,275.0,0,,,False,False,True,,False,True,2
+,HD23526,HIP17595,4763,81,2.33,0.15,-0.15,,0.915,,,False,0,,1,96.0,0,,0,,6,168.0,0,,,False,False,True,,False,True,2
+*  24 Sex,HD90043,HIP50887,4801,83,3.11,0.06,-0.03,3.21,0.659,,,True,0,,2,235.0,0,,2,92.0,0,,0,,,False,False,False,,False,False,2
+* eta Ser,HD168723,HIP89962,4801,47,2.92,0.04,-0.2,2.99,3.062,,,True,0,,129,253.0,0,,7,157.0,6,248.0,0,,,False,False,True,,False,True,2
+* rho For,HD23940,HIP17738,4815,52,2.43,0.06,-0.34,,1.093,,,False,0,,9,175.0,4,187.0,1,157.0,6,231.0,0,,,False,False,True,,False,True,2
+* lam Peg,HD215665,HIP112440,4848,109,2.12,0.08,-0.07,,2.26,,,False,0,,0,,7,354.0,0,,6,142.0,0,,,False,False,True,,False,True,2
+,HD39640,HIP27621,4851,41,2.6,0.05,-0.11,2.61,1.251,,,True,0,,7,168.0,2,158.0,1,109.0,6,265.0,0,,,False,False,True,,False,True,2
+* pi.02 Dor,HD46116,HIP30565,4880,68,2.53,0.15,-0.32,2.4,1.145,,,True,0,,7,128.0,2,155.0,1,123.0,0,,0,,,False,False,True,,False,False,2
+* eta02 Hyi,HD11977,HIP8928,4890,30,2.61,0.05,-0.15,,1.528,,,False,0,,294,337.0,2,151.0,52,214.0,6,278.0,0,,,False,False,True,,False,True,2
+* phi04 Cet,HD5722,HIP4587,4914,50,2.61,0.05,-0.23,,0.995,,,False,0,,10,143.0,2,543.0,3,174.0,12,210.0,0,,,False,False,True,,False,True,2
+*  21 Cet,HD5268,HIP4257,4944,116,2.36,0.18,-0.35,,0.767,,,False,0,,0,,1,389.0,0,,6,222.0,0,,,False,False,True,,False,True,2
+* pi. For,HD12438,HIP9440,4954,42,2.45,0.08,-0.58,,1.091,,,False,0,,8,177.0,5,238.0,3,249.0,8,392.0,0,,,False,False,True,,False,True,2
+* gam Psc,HD219615,HIP114971,4970,43,2.44,0.12,-0.53,,2.34,,,False,0,,0,,1,416.0,1,162.0,0,,0,,,False,False,True,,False,False,2
+* tau02 Eri,HD17824,HIP13288,4980,64,2.89,0.03,-0.02,,1.391,,,False,0,,10,176.0,1,208.0,1,128.0,6,242.0,0,,,False,False,True,,False,True,2
+,HD43023,HIP29575,5043,43,2.96,0.08,0.0,,0.842,,,False,0,,1,280.0,0,,0,,0,,0,,,False,False,True,,False,False,2
+*  b Cap,HD204381,HIP106039,5079,31,2.86,0.04,-0.11,,1.524,,,False,0,,4,184.0,2,566.0,0,,6,263.0,0,,,False,False,True,,False,True,2
+,HD11964,HIP9094,5082,63,3.88,0.08,0.11,,0.607,,,False,0,,210,350.0,2,524.0,2,154.0,8,199.0,18,222.0,,False,False,False,,False,True,2
+* bet Aql,HD188512,HIP98036,5090,15,3.63,0.08,-0.15,3.53,2.133,,,True,0,,2398,365.0,1,120.0,0,,6,263.0,0,,,False,False,False,,False,True,2
+,HD103095,HIP57939,5235,18,4.72,0.01,-1.33,,0.593,1.0,1.0,False,0,,0,,0,,0,,0,,0,,670.0,False,False,True,,True,False,2
+,HD21019,HIP15776,5259,66,3.73,0.12,-0.45,,0.606,,,False,0,,48,344.0,2,558.0,0,,6,193.0,0,,,False,False,False,,False,True,2
+* mu. Cas,HD6582,HIP5336,5358,31,4.49,0.01,-0.83,,0.973,1.0,1.0,False,0,,0,,0,,0,,0,,0,,760.0,False,False,False,,True,False,2
+,HD166,HIP544,5378,40,4.46,0.02,0.11,,0.624,,,False,0,,0,,6,618.0,0,,6,244.0,0,,,False,False,False,,False,True,2
+,HD164922,HIP88348,5392,66,4.43,0.03,0.18,,0.412,,,False,0,,0,,2,131.0,0,,0,,0,,,False,False,False,,False,False,2
+*  12 Oph,HD149661,HIP81300,5408,47,4.62,0.02,0.03,,0.724,,,False,0,,28,264.0,6,400.0,7,159.0,0,,0,,,False,False,False,,False,False,2
+*  85 Peg,HD224930,HIP171,5445,30,4.39,0.03,-0.79,,0.716,,,False,0,,0,,4,230.0,0,,6,276.0,0,,,False,False,False,,False,True,2
+,HD190360,HIP98767,5463,75,4.26,0.03,0.22,,0.698,,,False,0,,0,,10,368.0,0,,6,173.0,0,,,False,False,False,,False,True,2
+,HD195564,HIP101345,5514,116,3.95,0.09,0.05,,0.712,,,False,0,,95,463.0,0,,0,,6,186.0,0,,,False,False,False,,False,True,2
+* psi Ser,HD140538,HIP77052,5667,91,4.47,0.04,0.05,,0.597,,,False,0,,168,304.0,10,320.0,63,175.0,0,,0,,,False,False,False,,False,False,2
+* b Aql,HD182572,HIP95447,5673,84,4.22,0.04,0.38,,0.845,,,False,0,,0,,14,186.0,61,134.0,6,132.0,0,,,False,False,False,,False,True,2
+,HD38858,HIP27435,5705,47,4.43,0.02,-0.22,,0.572,,,False,0,,278,439.0,0,,2,70.0,0,,4,233.0,,False,False,False,,False,False,2
+* zet Her A,HD150680,HIP81693,5760,96,3.72,0.03,0.03,3.78,2.367,,,True,0,,0,,0,,0,,0,,0,,640.0,False,False,False,,True,False,2
+* kap01 Cet,HD20630,HIP15457,5786,87,4.5,0.04,0.04,,0.936,,,False,0,,0,,16,300.0,10,156.0,8,365.0,0,,,False,False,False,,False,True,2
+,HD140283,HIP76976,5788,45,3.75,0.09,-2.48,,0.327,1.0,1.0,False,4,802.0,2,324.0,130,430.0,7,306.0,0,,0,,460.0,False,False,False,,True,False,2
+*  16 Cyg B,HD186427,HIP96901,5807,36,4.35,0.02,0.07,4.35,0.49,,,True,0,,0,,0,,0,,0,,0,,700.0,False,False,False,,True,False,2
+*   5 Ser,HD136202,HIP74975,5820,99,3.87,0.04,-0.02,,0.785,,,False,0,,0,,4,260.0,3,206.0,0,,0,,,False,False,False,,False,False,2
+*  16 Cyg A,HD186408,HIP96895,5849,39,4.28,0.02,0.08,4.28,0.539,,,True,0,,0,,0,,0,,0,,0,,530.0,False,False,False,,True,False,2
+* chi01 Ori,HD39587,HIP27913,5883,63,4.47,0.02,-0.03,,1.051,,,False,0,,0,,8,279.0,1,122.0,0,,0,,,False,False,False,,False,False,2
+*  94 Cet,HD19994,HIP14954,5912,59,4.0,0.04,0.2,,0.761,,,False,0,,1835,567.0,5,310.0,3,372.0,6,284.0,9,422.0,,False,False,False,,False,True,2
+* bet Com,HD114710,HIP64394,5930,30,4.37,0.01,0.06,,1.127,,,False,0,,0,,4,232.0,0,,0,,0,,,False,False,False,,False,False,2
+*  10 Tau,HD22484,HIP16852,6000,59,4.06,0.03,-0.08,,1.081,,,False,0,,0,,14,521.0,59,356.0,6,293.0,0,,,False,False,False,,False,True,2
+,HD201891,HIP104659,6040,44,4.34,0.02,-1.02,,0.273,,1.0,False,0,,0,,2,109.0,0,,6,253.0,0,,,False,False,False,,False,True,2
+* iot Psc,HD222368,HIP116771,6169,56,4.09,0.02,-0.14,,1.082,,,False,0,,83,493.0,0,,1,305.0,6,335.0,0,,,False,False,False,,False,True,2
+,HD106038,HIP59490,6172,42,4.28,0.02,-1.33,,0.073,,1.0,False,0,,0,,10,244.0,0,,1,64.0,0,,,False,False,False,,False,True,2
+,HD102200,HIP57360,6205,45,4.27,0.02,-1.23,,0.138,,1.0,False,0,,7,137.0,6,275.0,3,31.0,12,133.0,0,,,False,False,False,,False,True,2
+* tet UMa,HD82328,HIP46853,6217,44,3.83,0.05,-0.17,,1.632,,,False,0,,0,,0,,0,,0,,0,,660.0,False,False,False,,True,False,2
+* ksi Peg,HD215648,HIP112447,6223,23,3.95,0.04,-0.27,,1.091,,,False,0,,13,595.0,0,,0,,8,259.0,15,302.0,,False,False,False,,False,True,2
+,HD25457,HIP18859,6295,91,4.39,0.04,0.1,,0.582,,,False,0,,83,293.0,14,131.0,45,440.0,6,265.0,0,,,False,False,False,,False,True,2
+* gam Ser,HD142860,HIP78072,6296,16,4.16,0.01,-0.18,,1.217,,,False,0,,160,314.0,6,249.0,2,388.0,0,,0,,,False,False,False,,False,False,2
+*  84 Cet,HD16765A,HIP12530,6310,51,4.36,0.02,-0.02,,0.497,,,False,0,,29,224.0,0,,6,508.0,6,217.0,0,,,False,False,False,,False,True,2
+,HD298986,HIP50382,6344,44,4.29,0.02,-1.33,,0.073,,1.0,False,0,,8,43.0,8,281.0,0,,7,57.0,8,52.0,,False,False,False,,False,True,2
+*  40 Leo,HD89449,HIP50564,6385,120,4.12,0.05,0.1,,0.731,,,False,0,,30,406.0,0,,0,,0,,0,,,False,False,False,,False,False,2
+* iot Peg,HD210027,HIP109176,6419,141,4.15,0.06,-0.11,,1.206,,,False,0,,38,242.0,2,209.0,0,,6,228.0,0,,,False,False,False,,False,True,2
+* 110 Her,HD173667,HIP92043,6426,20,3.95,0.03,-0.04,,1.0,,,False,0,,0,,8,537.0,0,,6,100.0,0,,,False,False,False,,False,True,2
+* pi.03 Ori,HD30652,HIP22449,6518,35,4.31,0.01,0.03,,1.526,,,False,0,,56,306.0,0,,7,484.0,6,312.0,0,,,False,False,False,,False,True,2
+,HD49933A,HIP32851,6628,89,4.19,0.04,-0.39,4.19,0.445,1.0,1.0,True,0,,1234,290.0,64,335.0,7,195.0,8,142.0,0,,,False,False,False,,False,True,2
+*  17 Per,HD17709,HIP13328,3799,72,0.93,0.06,-0.36,,4.056,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+* e Leo,HD99998,HIP56127,3852,90,0.95,0.06,-0.39,,3.21,,,False,0,,0,,0,,0,,8,276.0,0,,,False,False,True,,False,True,3
+* alf Lyn,HD80493,HIP45860,3881,20,1.06,0.04,-0.26,,7.538,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+* ups Boo,HD120477,HIP67459,3950,20,1.3,0.05,-0.4,1.27,4.72,,,True,0,,0,,0,,0,,8,375.0,0,,,False,False,True,,False,True,3
+* ome Boo,HD133124,HIP73568,3994,56,1.37,0.06,-0.1,,3.055,,,False,0,,0,,0,,0,,8,311.0,0,,,False,False,True,,False,True,3
+,HD79210,HIP45343,3997,34,4.69,0.02,0.17,,0.871,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+* gam Dra,HD164058,HIP87833,4018,32,1.33,0.04,-0.08,,9.86,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD200205,HIP103598,4032,45,1.2,0.06,-0.36,,2.032,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD192781,HIP99663,4084,25,1.4,0.04,-0.24,,1.859,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+*   1 Aur,HD30504,HIP22453,4097,20,1.32,0.05,-0.34,,2.803,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+*  31 Leo,HD87837,HIP49637,4106,47,1.59,0.06,-0.02,,3.33,,,False,0,,0,,0,,0,,8,268.0,0,,,False,False,True,,False,True,3
+,HD157681,HIP84950,4108,23,1.35,0.03,-0.23,,1.908,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD88230,HIP49908,4132,72,4.63,0.04,0.21,,1.268,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+* rho Boo,HD127665,HIP71053,4181,56,1.8,0.05,-0.17,,3.901,,,False,0,,0,,0,,0,,6,137.0,0,,,False,False,True,,False,True,3
+* nu. UMa,HD98262,HIP55219,4187,61,1.38,0.1,-0.14,,4.561,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+*  11 Lac,HD214868,HIP111944,4203,34,1.56,0.06,-0.2,,2.731,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+* iot Hya,HD83618,HIP47431,4238,22,1.78,0.04,-0.06,,3.462,,,False,0,,0,,0,,2,155.0,0,,0,,,False,False,True,,False,False,3
+*  11 UMi,HD136726,HIP74793,4253,25,1.78,0.04,-0.02,1.64,2.149,,,True,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+*   1 Lac,HD211388,HIP109937,4258,41,1.39,0.05,-0.05,,3.371,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD216174,HIP112731,4297,36,1.75,0.03,-0.55,,1.598,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD184293,HIP96014,4336,42,1.79,0.05,-0.35,,1.548,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+* ups Per,HD9927,HIP7607,4356,56,1.99,0.07,0.05,,3.649,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+*  42 Dra,HD170693,HIP90344,4367,46,1.86,0.04,-0.45,1.88,2.041,,,True,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD6833,HIP5458,4447,42,1.83,0.02,-0.86,,0.852,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+* tet Her,HD163770,HIP87808,4448,23,1.37,0.04,-0.03,,3.15,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD102328,HIP57477,4450,31,2.37,0.08,0.19,,1.606,,,False,0,,0,,0,,0,,0,,0,,,True,False,True,,False,True,3
+* omi Dra,HD175306,HIP92512,4464,23,1.78,0.06,-0.53,1.7,2.189,,,True,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+* 12 Aql,HD176678,HIP93429,4491,105,2.31,0.11,-0.08,,2.463,,,False,0,,0,,0,,0,,6,103.0,0,,,False,False,True,,False,True,3
+* kap Oph,HD153210,HIP83000,4499,68,2.49,0.07,0.02,2.43,3.608,,,True,0,,0,,0,,0,,6,171.0,0,,,False,False,True,,False,True,3
+* psi UMa,HD96833,HIP54539,4543,6,2.12,0.05,-0.11,,4.131,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD39910,HIP28011,4565,33,2.5,0.05,0.26,,1.09,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD40020,HIP28139,4671,59,2.57,0.09,0.13,,1.012,,,False,0,,0,,0,,0,,6,231.0,0,,,False,False,True,,False,True,3
+* eta Cep,HD198149,HIP102422,4751,73,3.15,0.05,-0.13,3.25,2.882,,,True,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+* chi Cas,HD9408,HIP7294,4774,131,2.35,0.11,-0.3,,1.64,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD219134,HIP114622,4800,34,4.55,0.01,0.06,,1.106,,,False,0,,0,,0,,0,,0,,0,,,True,False,False,,False,True,3
+* del Boo,HD135722,HIP74666,4810,30,2.38,0.09,-0.35,,2.764,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD11037,HIP8404,4834,59,2.33,0.21,-0.13,,0.89,,,False,0,,0,,0,,0,,6,237.0,0,,,False,False,True,,False,True,3
+* zet Hya,HD76294,HIP43813,4836,14,2.49,0.04,-0.05,,3.196,,,False,0,,0,,0,,0,,6,276.0,0,,,False,False,True,,False,True,3
+,HD175305,HIP92167,4902,30,2.53,0.02,-1.45,2.62,0.484,,1.0,True,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+* eps And,HD3546,HIP3031,4909,111,2.44,0.11,-0.62,,1.77,,,False,0,,0,,0,,0,,6,284.0,0,,,False,False,True,,False,True,3
+,HD2665,HIP2413,4951,25,2.32,0.03,-1.97,,0.395,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+* mu. Peg,HD216131,HIP112748,4961,40,2.85,0.03,-0.03,,2.496,,,False,0,,0,,0,,0,,6,226.0,0,,,False,False,True,,False,True,3
+,HD6755,HIP5445,4977,27,2.77,0.03,-1.43,,0.369,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD167042,HIP89047,4987,66,3.41,0.06,0.04,3.3,0.831,,,True,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+* bet Sge,HD185958,HIP96837,4990,20,2.2,0.02,0.0,,1.764,,,False,0,,0,,0,,0,,6,138.0,0,,,False,False,True,,False,True,3
+* g Boo,HD127243,HIP70791,5015,23,2.5,0.02,-0.7,,0.971,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+* 107 Psc,HD10476,HIP7981,5129,71,4.52,0.01,-0.04,,1.0,,,False,0,,0,,0,,2,126.0,8,252.0,0,,,False,False,False,,False,True,3
+,HD189349,HIP98269,5175,31,2.39,0.04,-0.59,2.38,0.417,,,True,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD158633,HIP85235,5188,51,4.51,0.02,-0.46,,0.573,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+,HD182736,HIP95362,5268,18,3.77,0.07,-0.11,3.67,0.436,,,True,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+* sig Dra,HD185144,HIP96100,5289,24,4.56,0.02,-0.21,,1.254,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+,HD10780,HIP8362,5293,77,4.55,0.03,0.03,,0.763,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+*  54 Psc,HD3651,HIP3093,5297,31,4.52,0.02,0.14,,0.722,,,False,0,,0,,0,,0,,9,258.0,0,,,False,False,False,,False,True,3
+*  61 UMa,HD101501,HIP56997,5310,28,4.42,0.01,-0.05,,0.91,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+* eps Leo,HD84441,HIP47908,5314,17,2.36,0.05,-0.03,,2.643,,,False,0,,0,,0,,0,,0,,0,,,False,False,True,,False,False,3
+,HD173701,HIP91949,5315,48,4.44,0.03,0.3,4.47,0.332,,,True,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+,HD4747,HIP3850,5351,48,4.55,0.03,-0.23,,0.39,,,False,0,,0,,0,,1,189.0,6,208.0,0,,,False,False,False,,False,True,3
+* 109 Psc,HD10697,HIP8159,5438,61,3.94,0.08,0.14,,0.547,,,False,0,,0,,0,,0,,6,262.0,0,,,False,False,False,,False,True,3
+*  11 LMi,HD82885,HIP47080,5452,46,4.44,0.02,0.34,,0.821,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+*  20 LMi,HD86728,HIP49081,5610,46,4.25,0.02,0.2,,0.771,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+,HD130948,HIP72567,5812,57,4.33,0.03,-0.01,,0.569,,,False,0,,0,,0,,2,170.0,0,,0,,,False,False,False,,False,False,3
+* lam Aur,HD34411,HIP24813,5823,45,4.2,0.02,0.06,,0.981,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+* w Her,HD157214,HIP84862,5825,49,4.26,0.03,-0.39,,0.725,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+*  15 Sge,HD190406,HIP98819,5825,50,4.35,0.02,0.05,,0.584,,,False,0,,0,,0,,0,,6,152.0,0,,,False,False,False,,False,True,3
+* iot Per,HD19373,HIP14632,5921,17,4.17,0.01,0.09,,1.246,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+* psi01 Dra A,HD162003,HIP86614,5936,89,3.82,0.04,0.01,,0.949,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+* bet CVn,HD109358,HIP61317,6013,91,4.41,0.04,-0.2,,1.133,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+,HD177153,HIP93427,6016,63,4.24,0.03,-0.05,4.3,0.289,,,True,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+,HD5015,HIP4151,6033,37,4.03,0.03,0.05,,0.865,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+,HD175726,HIP92984,6070,62,4.48,0.03,-0.04,4.23,0.346,,,True,0,,0,,0,,0,,6,131.0,0,,,False,False,False,,False,True,3
+* chi Cnc,HD69897,HIP40843,6203,57,4.17,0.02,-0.28,,0.706,,,False,0,,0,,0,,0,,6,268.0,0,,,False,False,False,,False,True,3
+* tet Per,HD16895,HIP12777,6206,23,4.26,0.01,0.01,,1.103,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+,HD187637,HIP97527,6236,81,4.26,0.03,-0.09,4.33,0.231,,,True,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+*  36 UMa,HD90839,HIP51459,6259,56,4.4,0.02,-0.12,,0.794,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+* tet Boo,HD126660,HIP70497,6292,20,4.06,0.02,-0.03,,1.109,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+,HD181096,HIP94755,6390,51,3.94,0.03,-0.25,3.94,0.443,,,True,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+* ksi Gem,HD48737,HIP32362,6537,25,3.79,0.03,0.14,,1.401,,,False,0,,0,,0,,0,,6,284.0,0,,,False,False,False,,False,True,3
+*  36 Dra,HD168151,HIP89348,6569,69,4.09,0.03,-0.29,,0.664,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+* rho And,HD1671,HIP1686,6674,34,3.69,0.04,-0.09,,0.6,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+*  16 Cep,HD209369,HIP108535,6754,93,3.84,0.05,-0.24,,0.621,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+,HD113337,HIP63584,6783,79,4.24,0.03,0.17,,0.386,,,False,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3
+* tet Cyg,HD185395,HIP96441,6914,33,4.24,0.01,-0.03,4.24,0.749,,,True,0,,0,,0,,0,,0,,0,,,False,False,False,,False,False,3

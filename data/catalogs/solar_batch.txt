@@ -1,0 +1,20 @@
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/IAG23_atlas.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solar_atlas_V1_405-1065.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu0.20.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu0.30.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu0.35.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu0.40.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu0.50.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu0.60.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu0.70.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu0.80.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu0.90.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu0.95.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu0.97.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu0.98.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu0.99.fits
+iag https://www.astro.physik.uni-goettingen.de/research/solar-lib/data/solarspectrum_mu1.00.fits
+iag_telfree https://zenodo.org/records/3598136/files/iag_telfree_solaratlas.fits?download=1 iag_telfree_solaratlas.fits
+pepsi_sun https://pepsi.aip.de/files/misc/paperI/deep/pepsib.20161115.070.dxt.all6.gz
+pepsi_sun https://pepsi.aip.de/files/misc/paperI/deep/pepsib.20161116.070.dxt.all6.gz
+pepsi_sun https://pepsi.aip.de/files/misc/paperI/deep/pepsib.20161117.040.dxt.all6.gz
