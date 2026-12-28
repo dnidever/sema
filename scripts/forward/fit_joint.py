@@ -159,11 +159,15 @@ for st in cfg["stars"]:
 # --- parameter layout ---
 lines_all = sorted(set(np.concatenate([b["li"][b["li"] >= 0] for b in blocks])))
 LO = cfg.get("line_offsets", True)      # False: no shared line offsets, species offsets for every star (lab gf as is)
+GP = cfg.get("gf_prior")                 # {"floor": 0.02, "default": 0.05}: line offsets held to 0 +- the lab gf error
 if not LO:
     lines_all = []
+if GP:                                   # each line's prior width: quoted lab error (floored), default if none quoted
+    e = L.e_loggf.values; gsig = {l: max(GP.get("floor", 0.02), e[l]) if np.isfinite(e[l]) else GP.get("default", 0.05)
+                                  for l in lines_all}
 col = 0; lay = []
 for k, b in enumerate(blocks):
-    spc = sorted(set(b["sp"][b["li"] >= 0])) if (k > 0 or not LO) else []
+    spc = sorted(set(b["sp"][b["li"] >= 0])) if (k > 0 or not LO or GP) else []
     lay.append(dict(t=col, v=col + nn if b["nv"] else None, s={s: col + nn + b["nv"] + j for j, s in enumerate(spc)}))
     col += nn + b["nv"] + len(spc)
 lcol = {l: col + j for j, l in enumerate(lines_all)}; npar = col + len(lines_all)
@@ -183,6 +187,9 @@ def design(sel=None):
                 if b["sp"][i] in lay[k]["s"]:
                     a[lay[k]["s"][b["sp"][i]]] = 1.0
             A.append(a); y.append(b["y"][i]); s.append(b["sig"][i]); lid.append(l)
+    if GP and LO:                        # lab-gf prior rows (at the end, after all star blocks)
+        for l in lines_all:
+            a = np.zeros(npar); a[lcol[l]] = 1.0; A.append(a); y.append(0.0); s.append(gsig[l]); lid.append(-2)
     A = np.array(A); y = np.array(y); s = np.array(s)
     D = []
     for k in range(len(blocks)):
@@ -241,6 +248,12 @@ for k, b in enumerate(blocks):
     out["stars"][b["name"]] = st
 lo = np.array([x[lcol[l]] for l in lines_all]) if LO else np.zeros(1)
 print("\nshared line offsets: rms %.3f dex (gf errors + first-star abundance)" % lo.std())
+if GP and LO:
+    z = lo / np.array([gsig[l] for l in lines_all])
+    print("gf prior: offsets / lab sigma: rms %.2f, |z| > 2 for %d of %d lines, > 3 for %d" % (np.sqrt(np.mean(z ** 2)), np.sum(np.abs(z) > 2), len(z), np.sum(np.abs(z) > 3)))
+    for sp_ in sorted(set(L.species[lines_all])):
+        k_ = np.array([L.species[l] == sp_ for l in lines_all])
+        print("  %-6s %3d lines: mean offset %+.3f, rms %.3f, mean z %+.2f" % (sp_, k_.sum(), lo[k_].mean(), lo[k_].std(), z[k_].mean()))
 out["line_offsets"] = {int(l): float(v) for l, v in zip(lines_all, lo)}
 json.dump(out, open(OUT + ".json", "w"), indent=1)
 np.savez(OUT + ".npz", y=y, res=res, lid=lid)
