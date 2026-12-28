@@ -1,0 +1,53 @@
+{
+ "nodes": [
+  -4.0,
+  -3.0,
+  -2.5,
+  -2.0,
+  -1.5,
+  -1.0,
+  -0.5,
+  0.0,
+  0.5
+ ],
+ "lam": 0.003,
+ "nboot": 100,
+ "stars": [
+  {
+   "name": "sun",
+   "dir": "/home/group/davidnidever/sema/models/sun_jac_w25",
+   "jac": "it3_v1.0.npz",
+   "pert": "it3p{j}_v1.0.npz",
+   "cur": "it4_v1.0.npz",
+   "cmp": "it4_v1.0_cmpw.json",
+   "half": 0.25,
+   "ld": 0.005,
+   "teff": {
+    "value": 5772,
+    "sig": 20,
+    "jac": "/home/group/davidnidever/sema/models/fluxjac_sun/it3{j}.mod.flux.json",
+    "pert": "/home/group/davidnidever/sema/models/fluxjac_sun/it3p{j}.mod.flux.json",
+    "cur": "/home/group/davidnidever/sema/models/fluxcheck_sun/it4.mod.flux.json"
+   }
+  },
+  {
+   "name": "arcturus",
+   "dir": "/home/group/davidnidever/sema/models/arc_jac_w25",
+   "jac": "it3_v1.7.npz",
+   "pert": "it3p{j}_v1.7.npz",
+   "cur": "it4_v1.7.npz",
+   "cmp": "it4_v1.7_cmpw.json",
+   "half": 0.35,
+   "vt2": "it3_v2.0.npz",
+   "dvt": 0.3,
+   "teff": {
+    "value": 4286,
+    "sig": 30,
+    "jac": "/home/group/davidnidever/sema/models/fluxjac_arc/it3{j}.mod.flux.json",
+    "pert": "/home/group/davidnidever/sema/models/fluxjac_arc/it3p{j}.mod.flux.json",
+    "cur": "/home/group/davidnidever/sema/models/fluxcheck_arc/it4.mod.flux.json"
+   }
+  }
+ ],
+ "meas": "ew"
+}

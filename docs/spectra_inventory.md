@@ -10,7 +10,7 @@ mass (or asteroseismology). Stage 1 of the design plan needs about 10 stars; lat
 |---|---|---|---|---|---|
 | Sun (flux) | Kurucz 2005 re-reduced KPNO flux atlas | ~400k | 300–1000 nm | Tempest `boss2/astrogf_opt/data/sun_kurucz2005` | telluric-corrected; flag 5700–5800 Å splice |
 | Sun (flux) | NSO 1984 flux atlas | ~400k | 300–1250 nm | `astrogf_opt/data/sun_nso1984` | tellurics still in; cross-check only |
-| Sun (disk centre) | NSO/KPNO `photatl` + `niratl` FTS atlases | ~500k | 0.74–5.4 µm | near-IR astrogf data (read-only; download code in `astrogf.download nso`) | vacuum wavenumbers |
+| Sun (disk centre) | NSO/KPNO FTS atlases (ph* 7350–11230 Å, wn* 1.1–1.8 µm) | ~500k | 0.735–1.82 µm | **downloaded 2026-12-27**: Tempest `sema/data/raw/solar/nso_*`, reduced `data/obs/sun/sun_nso_dc.npz` | telluric-separated by NSO |
 | Arcturus | Hinkle+2000 visible atlas | ~150k | 372.7–930 nm | Mac `~/atlas/arcturus.txt.gz`; `astrogf_opt/data/arcturus_hinkle2000` | wavelength scale checked against lab Fe I |
 | Arcturus | Hinkle+1995 IR atlas | ~100k | 0.9–5.3 µm | near-IR astrogf (`astrogf.download arcturus`) | needs per-block velocity corrections (`atlasvel.py`) |
 | Aldebaran, ε Eri | Kitt Peak Mayall FTS (SpArc), reduced with `fts_reduce.py` | ~50–100k | mostly H band | `~/sparc_fts`; near-IR `obs/` | co-added, telluric-corrected |

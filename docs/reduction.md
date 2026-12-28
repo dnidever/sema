@@ -99,3 +99,18 @@ Job time: 3 min on 1 core.
   They are α Cet ESPRESSO (TiO), the 32 Gem PEPSI blue edge (Balmer lines of an A star), and single chunks in
   HIP108870 ESPRESSO 3800 Å and the UVES products of HIP16537, HIP17378, HIP56343 and HIP671. For M giants a
   percentile continuum is a known weak point; the SEMA forward model fits its own continuum anyway.
+
+## NSO/KPNO solar disk-centre FTS atlas (2026-12-27)
+- Download: `scripts/download/get_nso.py` → Tempest `data/raw/solar/nso_niratl` (ph08900–ph13575: Wallace, Hinkle &
+  Livingston 1993, 7350–11230 Å) and `nso_photatl` (wn5500 and up: 1.1–1.8 µm); 330 files, 53 MB, 3 s between
+  requests (the server blocks fast clients). Acknowledge in papers: "NSO/Kitt Peak FTS data used here were produced
+  by NSF/NOAO."
+- Reduction: `scripts/reduce/reduce_nso.py` → `data/obs/sun/sun_nso_dc.npz` (+ `nso_summary.json`), 1.01 M points,
+  7351–18177 Å (air). Flux = NSO's telluric-separated solar component / our pseudo-continuum; mask bit 1 = bad
+  (fills, atmospheric T < 0.5; 8%), bit 2 = atmospheric T < 0.99 (59%: informational; select on the `tell` array).
+  Fraction with atmospheric T < 0.9: 7% at 0.74–0.9 µm, 22% at 0.9–1.35 µm, 5% at 1.5–1.7 µm (H band), 53% at
+  1.45–1.5 µm.
+- Noise per 0.02 cm⁻¹: S/N ≈ 1100 (0.74–0.9 µm), 2300 (0.98–1.1), 570 (1.15–1.3), 1100 (1.5–1.75 µm).
+- Wavelengths: line minima NSO − IAG μ = 1: −0.21 km/s (MAD 0.16, 151 lines); vs the IAG flux atlas −0.21 to
+  −0.27 km/s below 0.9 µm and +0.02 km/s at 0.9–1.06 µm. The CCF numbers in the summary file are unreliable.
+- Disk centre only (μ = 1): no near-IR centre-to-limb data.
