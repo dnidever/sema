@@ -27,7 +27,7 @@ for s in G["stars"]:
     for tag in models:
         synth.append(f"{d} {tag} {vt}")
     synth.append(f"{d} {IT} {vt2}")
-    cmp.append(f"{d} {IT} {vt} {os.path.join(ROOT, 'data/obs', s['hip'] + '_' + s.get('obs', 'ESPRESSO') + '.npz')}")
+    cmp.append(f"{d} {IT} {vt} {os.path.join(ROOT, 'data/obs', s['hip'] + '_' + s.get('obs', 'ESPRESSO') + '.npz')} {s.get('cont', 'pix')}")
 open(os.path.join(ROOT, f"models/giants/synth_{IT}{SUF}.txt"), "w").write("\n".join(synth) + "\n")
 open(os.path.join(ROOT, f"models/giants/cmp_{IT}{SUF}.txt"), "w").write("\n".join(cmp) + "\n")
 open(os.path.join(ROOT, "models/giants/stars.txt"), "w").write("\n".join(s["name"] for s in G["stars"]) + "\n")

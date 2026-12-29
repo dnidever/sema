@@ -9,21 +9,31 @@ Windows are dropped if a selected line has a flagged pixel within +-HALF (bad, t
 telluric-corrected where the transmission is < 0.97). Per-line EWs (with the fitted continuum) are kept for diagnostics.
 env CONT=pix (wide windows): the fit also uses the window's continuum pixels (broadened model > 1 - CTOL, default
 0.01) and a linear continuum c0 + c1 t, so the level is set by real continuum, not by the line wings; one 3-sigma clip
-of continuum pixels. EWs are measured against that continuum."""
+of continuum pixels. EWs are measured against that continuum.
+env CONT=env (M giants, no continuum pixels): c is fixed per window as the EPC-th percentile (default 95) of the
+observed pixels over that of the broadened model, i.e. the observed pseudo-continuum is put on the model's
+true-continuum scale; then only a is fitted (near-line pixels). EWs then include the TiO blanket in both."""
 import sys, os, json, numpy as np, pandas as pd
 from scipy.ndimage import gaussian_filter1d
 ROOT, SYN, OBS, OUT = sys.argv[1:5]; HALF = float(sys.argv[5]) if len(sys.argv) > 5 else 0.35
 CL = 299792.458; DV = 0.1
 z = np.load(SYN); W = z["windows"]
-L = pd.read_csv(os.path.join(ROOT, "data/linelists/sun_lines.csv")); L = L[L.tell_free].reset_index(drop=True)
+L = pd.read_csv(os.path.join(ROOT, os.environ.get("LINES", "data/linelists/sun_lines.csv"))); L = L[L.tell_free].reset_index(drop=True)
+LFIRST = int(os.environ.get("LFIRST", 0))
 o = np.load(OBS, allow_pickle=True)
 wo, fo, mo, to = o["wave"], o["flux"], o["mask"].astype(int), o["tell"]
 bad = ((mo & (1 | 2 | 8 | 16)) > 0) | (((mo & 4) > 0) & (to < 0.97)) | ~np.isfinite(fo)
 FW = np.arange(0.0, 14.01, 0.25); VS = np.arange(-3.0, 3.001, 0.05)
-PIX = os.environ.get("CONT", "") == "pix"; CTOL = float(os.environ.get("CTOL", "0.01"))
+PIX = os.environ.get("CONT", "") == "pix"; ENV = os.environ.get("CONT", "") == "env"; CTOL = float(os.environ.get("CTOL", "0.01"))
+EPC = float(os.environ.get("EPC", "95"))      # CONT=env: percentile of obs and broadened model that sets the level
 
 def linfit(ob, m2, p=None):
     """Returns c (continuum, scalar or per pixel), a, ea, chi2. With CONT=pix, p carries near/t for the window."""
+    if ENV and p is not None:                 # M giants: level fixed by the upper envelope (TiO leaves no continuum)
+        ok = np.isfinite(p["oball"]); c = np.percentile(p["oball"][ok], EPC) / np.percentile(m2[ok], EPC)
+        f = np.isfinite(ob); x = m2[f] - 1; yv = ob[f] / c - 1; a = float(np.dot(x, yv) / np.dot(x, x))
+        r = yv - a * x; ea = float(np.sqrt(np.mean(r ** 2) / np.dot(x, x)))
+        return float(c), a, ea, float(np.sum((r * c) ** 2))
     if not PIX or p is None:
         f = np.isfinite(ob); X = np.vstack([np.ones(f.sum()), m2[f] - 1]).T
         (c, b), *_ = np.linalg.lstsq(X, ob[f], rcond=None); r = ob[f] - X @ [c, b]
@@ -49,7 +59,8 @@ for i, (a, b) in enumerate(W):
         per.append(None); continue
     ob = np.interp(g, wo[s], fo[s]); bb = np.interp(g, wo[s], bad[s].astype(float)) > 0
     lines = L[(L.wave_air > a) & (L.wave_air < b)]
-    if PIX:                                      # wide windows: drop only the affected lines
+    lines = lines[lines.index >= LFIRST]          # LFIRST: measure only lines appended after this index (e.g. C/O windows)
+    if PIX or ENV:                               # wide windows: drop only the affected lines
         lines = lines[[not bb[np.abs(g - x) < HALF].any() for x in lines.wave_air]]
         if not len(lines):
             per.append(None); continue
@@ -83,7 +94,7 @@ for i, p in enumerate(per):
                      lines=[int(l) for l in p["lines"]], depth_mod=float(1 - m2.min())))
     dl = np.gradient(p["g"])
     for li in p["lines"]:
-        x = L.wave_air[li] * (1 + v / CL); obl = p["oball"] if PIX else p["ob"]
+        x = L.wave_air[li] * (1 + v / CL); obl = p["oball"] if (PIX or ENV) else p["ob"]
         s = (np.abs(p["g"] - x) < HALF) & np.isfinite(obl)
         rows.append(dict(line=int(li), win=i, dv=float(v), scale=float(np.mean(cv[s])), depth_obs=float(1 - np.nanmin(obl[s] / cv[s])),
                          depth_mod=float(1 - m2[s].min()), ew_obs=float(np.sum((1 - obl[s] / cv[s]) * dl[s]) * 1e3),
@@ -91,4 +102,4 @@ for i, p in enumerate(per):
 la = np.log10(np.clip([w["a"] for w in wins], 1e-3, None))
 print(f"FWHM {fw:.2f} km/s  windows {len(wins)}  median log a {np.median(la):+.4f}  std {np.std(la):.4f}  "
       f"median rms {np.median([w['rms'] for w in wins]):.4f}  median c {np.median([w['c'] for w in wins]):.4f}")
-json.dump(dict(flux=dict(fwhm=float(fw), half=HALF, cont="pix" if PIX else "joint", chi=chi.tolist(), wins=wins, rows=rows)), open(OUT, "w"))
+json.dump(dict(flux=dict(fwhm=float(fw), half=HALF, cont="pix" if PIX else ("env" if ENV else "joint"), chi=chi.tolist(), wins=wins, rows=rows)), open(OUT, "w"))

@@ -86,3 +86,34 @@ def molecular_lines(molfile, wins, pad=3.0):
             for j in k:
                 keep[j].append(line.rstrip("\n"))
     return keep
+
+def binary_molecular_lines(binfile, wins, pad=3.0, rec=32):
+    """Records (synspec text format) of a synple binary molecular list (`.11`: Fortran records of 4 float64,
+    lambda in nm, code, log gf, Elow in cm^-1; sorted by lambda), e.g. ExoMol TiO gfTiO.20.11, in each window +- pad A."""
+    dt = np.dtype([("m1", "<i4"), ("w", "<f8"), ("c", "<f8"), ("g", "<f8"), ("e", "<f8"), ("m2", "<i4")])
+    assert rec == 32
+    a = np.memmap(binfile, dtype=dt, mode="r")
+    keep = {}
+    for i, (lo, hi) in enumerate(wins):
+        j0, j1 = np.searchsorted(a["w"], [(lo - pad) / 10.0, (hi + pad) / 10.0])
+        r = np.array(a[j0:j1])
+        keep[i] = ["%10.4f %9.2f %7.3f %11.3f" % (x["w"], x["c"], x["g"], x["e"]) for x in r]
+    return keep
+
+GES_GAP = (6850.0, 8480.0)       # the Gaia-ESO list (HR10/HR15/HR21 ranges) has no lines here
+
+def binary_atomic_lines(binfile, a, b, pad=3.0, strong=30.0, hwin=60.0):
+    """synspec text records from synple's binary gfATO.19.11 (Fortran records: 10 float64 = lambda(nm) code loggf
+    Elow Jlow Eup Jup log Grad log GStark log GvdW, 7 int32 = INEXT ISQL ILQL IPQL ISQU ILQU IPQU), selected like
+    the Gaia-ESO windows: lines within pad A of [a, b], strong lines (log gf > -1) within strong A, H within hwin A."""
+    dt = np.dtype([("m1", "<i4"), ("f", "<f8", (10,)), ("i", "<i4", (7,)), ("m2", "<i4")])
+    r = np.memmap(binfile, dtype=dt, mode="r"); w = r["f"][:, 0]
+    j0, j1 = np.searchsorted(w, [(a - hwin) / 10.0, (b + hwin) / 10.0]); t = np.array(r[j0:j1])
+    lam = t["f"][:, 0] * 10.0; code = t["f"][:, 1]; gf = t["f"][:, 2]
+    sel = (((lam > a - pad) & (lam < b + pad)) | ((gf > -1) & (lam > a - strong) & (lam < b + strong)) |
+           ((np.floor(code) == 1) & (lam > a - hwin) & (lam < b + hwin)))
+    out = []
+    for f, i in zip(t["f"][sel], t["i"][sel]):
+        rec = ("%10.4f%7.2f%7.3f%12.3f%6.1f%12.3f%6.1f%7.2f%7.2f%7.2f" % tuple(f)) + "".join(" %d" % v for v in i)
+        out.append(rec.ljust(102))
+    return out

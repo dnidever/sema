@@ -10,6 +10,8 @@ f = json.load(open(FIT)); cfg = json.load(open(CFG)); F = os.path.join(ROOT, "sc
 synth, cmp = [], []
 for st in cfg["stars"]:
     n = st["name"]; cur = st["cur"].split("_v")[0]; dT = f["stars"][n]["dT"]
+    if st.get("freeze"):                 # star kept in the fit at low weight; its model is not updated
+        dT = [0.0] * len(dT)
     if n in ("sun", "arcturus"):
         p = os.path.join(F, ("sun" if n == "sun" else "arc") + f"_{cur}.json"); spec = json.load(open(p))
         prev = spec["models"][cur]; out = p.replace(f"_{cur}.json", f"_{NEW}.json")
@@ -18,7 +20,7 @@ for st in cfg["stars"]:
         prev = [0.0] * 9 if cur == "it0" else json.load(open(os.path.join(d, f"spec_{cur}.json")))["models"][cur]
         spec = json.load(open(os.path.join(d, "jac_it0.json"))); out = os.path.join(d, f"spec_{NEW}.json")
         v = f"{s['vt']:.1f}"; synth.append(f"{d} {NEW} {v}")
-        cmp.append(f"{d} {NEW} {v} {os.path.join(ROOT, 'data/obs', s['hip'] + '_' + s.get('obs', 'ESPRESSO') + '.npz')}")
+        cmp.append(f"{d} {NEW} {v} {os.path.join(ROOT, 'data/obs', s['hip'] + '_' + s.get('obs', 'ESPRESSO') + '.npz')} {s.get('cont', 'pix')}")
     new = [round(a + b, 1) for a, b in zip(prev, dT)]
     spec["models"] = {NEW: new}; spec["note"] = f"{NEW} = {cur} + fit {os.path.basename(FIT)}"
     json.dump(spec, open(out, "w"), indent=1); print(n, cur, "->", NEW, new)

@@ -21,7 +21,9 @@ CFG, OUT = sys.argv[1:3]
 cfg = json.load(open(CFG))
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..", "..")
 nodes = np.array(cfg["nodes"]); nn = len(nodes); lam = cfg.get("lam", 3e-3); DT = 50.0
-L = pd.read_csv(os.path.join(ROOT, "data/linelists/sun_lines.csv")); L = L[L.tell_free].reset_index(drop=True)
+L = pd.read_csv(os.path.join(ROOT, cfg.get("lines", "data/linelists/sun_lines.csv"))); L = L[L.tell_free].reset_index(drop=True)
+MOL = cfg.get("mol") or {}                # molecular features: {"species": [...], "line_sig": 0.03, "band_sig": 0.3, "tie": {"TiO": "Ti I"}}
+MSP = set(MOL.get("species", [])); TIE = MOL.get("tie", {})
 
 from scipy.ndimage import gaussian_filter1d
 CL = 299792.458; DV = 0.1
@@ -92,6 +94,9 @@ for st in cfg["stars"]:
                 continue
             for r in cmp_[name]["rows"]:
                 li = r["line"]
+                okc = "ok_" + MOL.get("ref", {}).get(st["name"], "")
+                if L.species[li] in MSP and okc in L.columns and not bool(L[okc][li]):
+                    continue                     # feature not dominated by its molecule in this star's reference star
                 if li not in ej or r["ew_obs"] < 3 or r["ew_mod"] < 3 or ej[li][s_i] < 3 or ec[li][s_i] < 3:
                     continue
                 y.append(np.log10(r["ew_obs"] / r["ew_mod"]))
@@ -99,7 +104,7 @@ for st in cfg["stars"]:
                 if ev is not None:
                     row.append(np.log10(ev[li][s_i] / ej[li][s_i]) / st["dvt"])
                 J.append(row); sp.append(L.species[li]); rows.append(name); li_.append(li); el.append(L.Elow[li])
-                sg.append(st.get("sig", 0.01))
+                sg.append(st.get("sig", 0.01) if L.wave_air[li] < 10000 else cfg.get("sig_nir", st.get("sig", 0.01)))   # near-IR rows: own floor
     for name in (names if MEAS == "a" else []):
         for w in cmp_[name]["wins"]:
             k = (name, w["win"])
@@ -115,7 +120,10 @@ for st in cfg["stars"]:
             J.append(row); sp.append(L.species[l0]); rows.append(name); li_.append(w["win"]); el.append(L.Elow[l0])
             sg.append(np.hypot(st.get("sig", 0.01), w["ea"] / max(w["a"], 1e-3) / np.log(10)))
     J = np.array(J); y = np.array(y); sig = np.array(sg)
-    mad = 1.4826 * np.median(np.abs(y - np.median(y))); ok = np.abs(y - np.median(y)) < 5 * mad
+    spa = np.array(sp, dtype=object); yc = y.copy()      # clip about each species' median (molecular bands may be offset)
+    for x_ in set(sp):
+        yc[spa == x_] -= np.median(y[spa == x_])
+    mad = 1.4826 * np.median(np.abs(yc)); ok = np.abs(yc) < 5 * mad
     print(f"{st['name']}: clipped {np.sum(~ok)} of {len(y)} window measurements (|y - median| > 5 MAD = {5 * mad:.3f} dex)")
     keep_ = np.nonzero(ok)[0]; J, y, sig = J[keep_], y[keep_], sig[keep_]
     sp, rows, li_, el = [list(np.array(v, dtype=object)[keep_]) for v in (sp, rows, li_, el)]
@@ -165,12 +173,17 @@ if not LO:
 if GP:                                   # each line's prior width: quoted lab error (floored), default if none quoted
     e = L.e_loggf.values; gsig = {l: max(GP.get("floor", 0.02), e[l]) if np.isfinite(e[l]) else GP.get("default", 0.05)
                                   for l in lines_all}
+    for l in lines_all:                  # ab initio molecular gf: tight line-to-line, free band scale (below)
+        if L.species[l] in MSP:
+            gsig[l] = MOL.get("line_sig", 0.03)
 col = 0; lay = []
 for k, b in enumerate(blocks):
-    spc = sorted(set(b["sp"][b["li"] >= 0])) if (k > 0 or not LO or GP) else []
+    spc = sorted(set(TIE.get(x, x) for x in b["sp"][b["li"] >= 0])) if (k > 0 or not LO or GP) else []
     lay.append(dict(t=col, v=col + nn if b["nv"] else None, s={s: col + nn + b["nv"] + j for j, s in enumerate(spc)}))
     col += nn + b["nv"] + len(spc)
 lcol = {l: col + j for j, l in enumerate(lines_all)}; npar = col + len(lines_all)
+bands = sorted(MSP & set(L.species[lines_all])) if len(lines_all) else []
+bcol = {m: npar + j for j, m in enumerate(bands)}; npar += len(bands)     # one shared strength scale per molecule
 
 def design(sel=None):
     A, y, s, lid = [], [], [], []
@@ -184,17 +197,23 @@ def design(sel=None):
             if l >= 0:
                 if LO:
                     a[lcol[l]] = 1.0
-                if b["sp"][i] in lay[k]["s"]:
-                    a[lay[k]["s"][b["sp"][i]]] = 1.0
+                sk = TIE.get(b["sp"][i], b["sp"][i])
+                if sk in lay[k]["s"]:
+                    a[lay[k]["s"][sk]] = 1.0
+                if b["sp"][i] in bcol:
+                    a[bcol[b["sp"][i]]] = 1.0
             A.append(a); y.append(b["y"][i]); s.append(b["sig"][i]); lid.append(l)
     if GP and LO:                        # lab-gf prior rows (at the end, after all star blocks)
         for l in lines_all:
             a = np.zeros(npar); a[lcol[l]] = 1.0; A.append(a); y.append(0.0); s.append(gsig[l]); lid.append(-2)
+    for m, c in bcol.items():            # weak prior on each molecular band scale
+        a = np.zeros(npar); a[c] = 1.0; A.append(a); y.append(0.0); s.append(MOL.get("band_sig", 0.3)); lid.append(-3)
     A = np.array(A); y = np.array(y); s = np.array(s)
     D = []
+    LW = cfg.get("lam_w") or [1.0] * (nn - 2)   # per-row smoothing weight (row m is centred on node m+1); < 1 loosens
     for k in range(len(blocks)):
         for m in range(nn - 2):
-            d = np.zeros(npar); d[lay[k]["t"] + m:lay[k]["t"] + m + 3] = [1, -2, 1]; D.append(d)
+            d = np.zeros(npar); d[lay[k]["t"] + m:lay[k]["t"] + m + 3] = np.sqrt(LW[m]) * np.array([1, -2, 1]); D.append(d)
     # weak prior on the species/line offsets' overall level so a star's species offsets and the shared line
     # offsets are not degenerate (first star's species are absorbed by the line offsets by construction)
     return A, y, s, np.array(D), np.array(lid)
@@ -254,6 +273,9 @@ if GP and LO:
     for sp_ in sorted(set(L.species[lines_all])):
         k_ = np.array([L.species[l] == sp_ for l in lines_all])
         print("  %-6s %3d lines: mean offset %+.3f, rms %.3f, mean z %+.2f" % (sp_, k_.sum(), lo[k_].mean(), lo[k_].std(), z[k_].mean()))
+for m, c in bcol.items():
+    print("band scale %-4s %+.3f +- %.3f dex" % (m, x[c], B[:, c].std()))
+out["bands"] = {m: [float(x[c]), float(B[:, c].std())] for m, c in bcol.items()}
 out["line_offsets"] = {int(l): float(v) for l, v in zip(lines_all, lo)}
 json.dump(out, open(OUT + ".json", "w"), indent=1)
 np.savez(OUT + ".npz", y=y, res=res, lid=lid)

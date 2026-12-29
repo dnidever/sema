@@ -3,6 +3,7 @@
 # usage (on Tempest, login shell): iter.sh FITNAME NEW   (FITNAME: models/giants/cfg/<FITNAME>.json + fit_<FITNAME>.json)
 R=/home/group/davidnidever/sema; C=$R/models/giants/cfg; G=$R/scripts/forward/giants; F=$R/scripts/forward
 PY="/home/group/davidnidever/synspec/apogee2/validation/env/bin/python -I"; export PYTHONNOUSERSITE=1
+export TIO=/home/group/davidnidever/synspec/linelists_src/gfTiO.20.11   # ExoMol TiO in every window (from g3 on)
 FIT=$1; NEW=$2; N=$(wc -l < $R/models/giants/stars.txt)
 $PY $G/iterate.py $R $C/fit_$FIT.json $C/$FIT.json $NEW || exit 1
 echo $NEW > $R/models/giants/tag_$NEW.txt

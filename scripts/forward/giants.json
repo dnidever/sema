@@ -1,5 +1,5 @@
 {
- "note": "Giant sample for the multi-star SEMA fit (2026-12-28). Teff/logg/[Fe/H] from GBS v3 (Soubiran+2024); [alpha/Fe], mass, vmicro are working values (vmicro is fitted). Spectra: ESPRESSO co-adds (data/obs/<HIP>_ESPRESSO.npz). start = nearest MARCS model for the T(tau) start only. Dwarfs (added 2026-12-28): plane-parallel (mass 0), spectra ESPRESSO or PEPSI (obs key).",
+ "note": "Giant sample for the multi-star SEMA fit (2026-12-28). Teff/logg/[Fe/H] from GBS v3 (Soubiran+2024); [alpha/Fe], mass, vmicro are working values (vmicro is fitted). Spectra: ESPRESSO co-adds (data/obs/<HIP>_ESPRESSO.npz). start = nearest MARCS model for the T(tau) start only. Dwarfs (added 2026-12-28): plane-parallel (mass 0), spectra ESPRESSO or PEPSI (obs key). M giants (added 2026-12-28): gamsge, alfcet, psiphe, betara (K3 Ib); masses from GBS v3 MassB. cont=env: comparison continuum from the upper envelope (TiO-blanketed M giants).",
  "stars": [
   {
    "name": "7psc",
@@ -156,6 +156,60 @@
    "vt": 1.0,
    "obs": "PEPSI",
    "start": "mod_z+0.00/p5750_g+4.5_m0.0_t01_x3_z+0.00_a+0.00_c+0.00_n+0.00_o+0.00_r+0.00_s+0.00.mod"
+  },
+  {
+   "name": "gamsge",
+   "hip": "HIP98337",
+   "teff": 3904,
+   "eteff": 30,
+   "logg": 1.06,
+   "feh": -0.26,
+   "alpha": 0.0,
+   "mass": 1.2,
+   "vt": 1.8,
+   "start": "mod_z-0.25/s3900_g+1.0_m1.0_t02_x3_z-0.25_a+0.00_c+0.00_n+0.00_o+0.00_r+0.00_s+0.00.mod",
+   "obs": "ESPRESSO"
+  },
+  {
+   "name": "alfcet",
+   "hip": "HIP14135",
+   "teff": 3738,
+   "eteff": 170,
+   "logg": 0.66,
+   "feh": -0.24,
+   "alpha": 0.0,
+   "mass": 1.5,
+   "vt": 2.0,
+   "start": "mod_z-0.25/s3750_g+0.5_m1.0_t02_x3_z-0.25_a+0.00_c+0.00_n+0.00_o+0.00_r+0.00_s+0.00.mod",
+   "obs": "ESPRESSO",
+   "cont": "env"
+  },
+  {
+   "name": "psiphe",
+   "hip": "HIP8837",
+   "teff": 3362,
+   "eteff": 183,
+   "logg": 0.44,
+   "feh": -1.24,
+   "alpha": 0.4,
+   "mass": 0.8,
+   "vt": 2.0,
+   "start": "mod_z-1.00/s3400_g+0.5_m1.0_t02_x3_z-1.00_a+0.00_c+0.00_n+0.00_o+0.00_r+0.00_s+0.00.mod",
+   "obs": "ESPRESSO",
+   "cont": "env"
+  },
+  {
+   "name": "betara",
+   "hip": "HIP85258",
+   "teff": 4232,
+   "eteff": 17,
+   "logg": 0.97,
+   "feh": 0.5,
+   "alpha": 0.0,
+   "mass": 5.9,
+   "vt": 2.0,
+   "start": "mod_z+0.50/s4250_g+1.0_m1.0_t02_x3_z+0.50_a+0.00_c+0.00_n+0.00_o+0.00_r+0.00_s+0.00.mod",
+   "obs": "ESPRESSO"
   }
  ]
 }
