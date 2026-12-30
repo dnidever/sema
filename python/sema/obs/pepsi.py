@@ -13,6 +13,26 @@ from .reduce import (vac2air, air2vac, Telluric, continuum, ccf, ccf2, template_
 from .solar import fit_tell
 
 def read(fn):
+    """Read one PEPSI library spectrum.
+
+    Parameters
+    ----------
+    fn : str
+        FITS file.
+
+    Returns
+    -------
+    w : numpy.ndarray
+        Air wavelengths (A), stellar rest frame.
+    f : numpy.ndarray
+        Flux normalized by the PEPSI team (cont_v2).
+    e : numpy.ndarray
+        Error (square root of the variance column).
+    m : numpy.ndarray of bool
+        PEPSI mask.
+    meta : dict
+        Header information (object, RV, date, exposure time, co-added files).
+    """
     h = fits.open(fn); d = h[1].data; H = h[0].header
     w = np.asarray(d["Arg"], float); f = np.asarray(d["Fun"], float); v = np.asarray(d["Var"], float)
     m = np.asarray(d["Mask"], bool)
@@ -22,6 +42,32 @@ def read(fn):
     return w, f, np.sqrt(np.clip(v, 0, None)), m, meta
 
 def reduce_one(fn, key, name, outdir, tell, T):
+    """Reduce one PEPSI library spectrum to the SEMA product format.
+
+    Fits and corrects tellurics, measures the residual RV against the Arcturus template, renormalizes with the SEMA
+    pseudo-continuum and runs the wavelength QA (30 A chunks).
+
+    Parameters
+    ----------
+    fn : str
+        PEPSI FITS file.
+    key : str
+        Star key used in the output name (e.g. a HIP identifier).
+    name : str
+        Common name of the star.
+    outdir : str
+        Output directory; writes ``<outdir>/<key>_PEPSI.npz`` atomically, with the same keys as the ESO products
+        plus ``flux_pepsi``.
+    tell : sema.obs.reduce.Telluric
+        Telluric model.
+    T : dict
+        Templates from :func:`sema.obs.reduce.load_templates`.
+
+    Returns
+    -------
+    dict
+        Metadata (telluric fit, RV, QA statistics, S/N, mask bits).
+    """
     w, f, e, m, meta = read(fn)
     meta.update(star=key, name=name, inst="PEPSI")
     good = np.isfinite(f) & np.isfinite(e) & (e > 0) & ~m & (f > -0.05) & (f < 2.0)

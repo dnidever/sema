@@ -9,6 +9,16 @@ import os, io, shutil, tempfile, contextlib, numpy as np
 SYN = os.path.expanduser("~/projects/synspec")
 
 def _synthesis():
+    """Import and return the dnidever/synspec ``synthesis`` module.
+
+    Adds ``SYN/python`` (``~/projects/synspec/python``) to ``sys.path`` on first use, so the import happens only when a
+    synthesis is actually run.
+
+    Returns
+    -------
+    module
+        The ``synspec.synthesis`` module.
+    """
     import sys
     if SYN + "/python" not in sys.path:
         sys.path.insert(0, SYN + "/python")
@@ -16,18 +26,73 @@ def _synthesis():
     return synthesis
 
 def _read_units(fn, nmu):
+    """Read a synspec intensity file (fort.10 or fort.18) written with the NMU0 < 0 record.
+
+    Parameters
+    ----------
+    fn : str
+        Path of the unit file. Each frequency point is ``wave flux I(mu_1) ... I(mu_nmu)``.
+    nmu : int
+        Number of mu values requested.
+
+    Returns
+    -------
+    wave : numpy.ndarray
+        Unique wavelengths (A, air), sorted, shape (nwave,).
+    flux : numpy.ndarray
+        Flux at each wavelength, shape (nwave,).
+    I : numpy.ndarray
+        Specific intensities, shape (nwave, nmu).
+    """
     tok = np.array(open(fn).read().split(), float)
     a = tok.reshape(-1, 2 + nmu)
     w, i = np.unique(a[:, 0], return_index=True)
     return w, a[i, 1], a[i, 2:]
 
 def synth(model, w0, w1, linelists, mh=0.0, am=0.0, abundances=None, vmicro=1.0, mus=None, workdir=None, keep=False):
-    """Spectrum of `model` (MARCS-format file) on [w0, w1] A (air).
-    Returns dict(wave, flux, cont) and, if mus is given, intensities `I` (nwave, nmu) and continuum `Ic` (nwave, nmu);
-    cont/Ic are linear in wavelength between synspec's two continuum points (fine for windows of a few A)."""
+    """Synthesize the flux, and optionally specific intensities I(mu), of a model on one window.
+
+    Wraps ``synspec.synthesis.do_synspec``; when ``mus`` is given the fort.55 written by the wrapper is extended with
+    the ``NMU0 ANG0 IFLUX`` record so that synspec also writes intensities (units 10 and 18). Runs in a temporary
+    directory, which is removed afterwards unless ``keep`` is set.
+
+    Parameters
+    ----------
+    model : str
+        MARCS-format model atmosphere file (relative paths are taken from the current directory).
+    w0, w1 : float
+        Window limits (A, air).
+    linelists : list of str
+        synspec line-list files (atomic text list first, then molecules).
+    mh, am : float, optional
+        [M/H] and [alpha/M] (dex) passed to synspec. Default 0.
+    abundances : dict or None, optional
+        Individual abundance changes, in the synspec wrapper's format.
+    vmicro : float, optional
+        Microturbulence (km/s). Default 1.0.
+    mus : sequence of float or None, optional
+        mu = cos(theta) values for the intensities. None (default): flux only.
+    workdir : str or None, optional
+        Parent directory for the temporary run directory. Default ``$TMPDIR`` or ``/tmp``.
+    keep : bool, optional
+        Keep the run directory (for debugging). Default False.
+
+    Returns
+    -------
+    dict
+        ``wave`` (A), ``flux`` and ``cont`` (flux and continuum, synspec units). If ``mus`` is given, also
+        ``wave_I`` (A), ``flux_I``, ``I`` (nwave, nmu), ``Ic`` (nwave, nmu; continuum intensity), ``Fc`` (continuum
+        flux) and ``mus``. ``cont`` and ``Ic`` are linear in wavelength between synspec's two continuum points, which is
+        adequate for windows of a few A.
+
+    Notes
+    -----
+    Requires synspec54 on ``PATH`` and the dnidever/synspec Python wrapper in ``~/projects/synspec/python``.
+    """
     S = _synthesis()
     orig = S.write55
     def write55(*a, **k):
+        """Write fort.55 with the original wrapper, then append the intensity record if ``mus`` is set."""
         orig(*a, **k)
         if mus is not None:
             with open("fort.55", "a") as f:

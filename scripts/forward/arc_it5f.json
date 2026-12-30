@@ -1,0 +1,41 @@
+{
+ "cli": [
+  "--tables",
+  "/home/x51j468/giantlayers-atmos/tables_zro_toto",
+  "--teff",
+  "4286",
+  "--logg",
+  "1.66",
+  "--mass",
+  "1.0",
+  "--abundances",
+  "/home/group/davidnidever/sema/models/arcturus/gl_arc_base.mod",
+  "--no-plane-parallel-fallback"
+ ],
+ "base": "/home/group/davidnidever/sema/models/arcturus/gl_arc_base.mod",
+ "nodes": [
+  -4.0,
+  -3.0,
+  -2.5,
+  -2.0,
+  -1.5,
+  -1.0,
+  -0.5,
+  0.0,
+  0.5
+ ],
+ "models": {
+  "it5f": [
+   -93.1,
+   17.3,
+   97.2,
+   136.1,
+   139.5,
+   127.1,
+   91.8,
+   -33.5,
+   -254.7
+  ]
+ },
+ "note": "it5f = it4 + joint fit (Sun flux+LD only, Teff rows, line sigma = residual rms)"
+}

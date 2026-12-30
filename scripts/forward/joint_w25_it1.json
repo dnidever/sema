@@ -1,0 +1,39 @@
+{
+ "nodes": [
+  -4.0,
+  -3.0,
+  -2.5,
+  -2.0,
+  -1.5,
+  -1.0,
+  -0.5,
+  0.0,
+  0.5
+ ],
+ "lam": 0.003,
+ "nboot": 100,
+ "stars": [
+  {
+   "name": "sun",
+   "dir": "/home/group/davidnidever/sema/models/sun_jac_w25",
+   "jac": "base_v1.0.npz",
+   "pert": "p{j}_v1.0.npz",
+   "cur": "it1_v1.0.npz",
+   "cmp": "it1_v1.0_cmpw.json",
+   "half": 0.25,
+   "ld": 0.005
+  },
+  {
+   "name": "arcturus",
+   "dir": "/home/group/davidnidever/sema/models/arc_jac_w25",
+   "jac": "base_v1.7.npz",
+   "pert": "p{j}_v1.7.npz",
+   "cur": "it1_v1.7.npz",
+   "cmp": "it1_v1.7_cmpw.json",
+   "half": 0.35,
+   "vt2": "base_v2.0.npz",
+   "dvt": 0.3
+  }
+ ],
+ "meas": "ew"
+}

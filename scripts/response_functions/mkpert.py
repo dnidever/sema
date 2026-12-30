@@ -18,6 +18,18 @@ except TypeError:
     chem = Thermochemistry()
 abd = {s: a for s, a in zip(SYM, ab) if s in chem.atoms and a > -20}
 def write(sign, tag):
+    """Write one perturbed model.
+
+    T is multiplied by 1 + sign * 0.005 * w, where w is a hat function of half-width 0.25 dex around
+    ``CENTERS[ib]`` (w = 0 everywhere for ib < 0); Pe is recomputed from GiantLayers LTE chemistry at fixed Pg.
+
+    Parameters
+    ----------
+    sign : int
+        +1 or -1.
+    tag : str
+        Output name: ``<OUTDIR>/<tag>.mod``.
+    """
     M = list(L)
     for k in range(n):
         f = M[i0 + k].split()

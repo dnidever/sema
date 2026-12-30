@@ -12,6 +12,20 @@ for c in d.columns: d[c] = d[c].str.strip()
 ra, de = pd.to_numeric(d._RA), pd.to_numeric(d._DE)
 g = pd.read_csv(os.path.join(ROOT, "data/catalogs/gbs_v3.csv"))
 def near(r, dd):
+    """Nearest GBS v3 star to a position.
+
+    Parameters
+    ----------
+    r : float
+        Right ascension (deg, ICRS).
+    dd : float
+        Declination (deg, ICRS).
+
+    Returns
+    -------
+    str or None
+        HD name of the nearest GBS v3 star if it is within 30 arcsec, else None.
+    """
     sep = np.hypot((g.RA_ICRS - r) * np.cos(np.radians(dd)), g.DE_ICRS - dd) * 3600
     i = sep.idxmin(); return g.HD[i] if sep[i] < 30 else None
 d["gbs_HD"] = [near(r, dd) for r, dd in zip(ra, de)]

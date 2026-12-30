@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+
+# Sphinx build output and generated script pages
+docs/_build/
+docs/api/scripts/

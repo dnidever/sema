@@ -11,6 +11,22 @@ dl = np.gradient(lt)
 weff = np.array([np.sum(np.maximum(0, 1 - np.abs(lt - c) / 0.25) * dl) for c in CEN])   # dex covered by each hat
 def smooth(w, f, fwhm_kms=4.5):
     # Gaussian in velocity on the (uniform ln-lambda) grid
+    """Gaussian smoothing in velocity on a uniform ln-lambda grid.
+
+    Parameters
+    ----------
+    w : numpy.ndarray
+        Wavelengths (A), uniform in ln lambda.
+    f : numpy.ndarray
+        Flux.
+    fwhm_kms : float, optional
+        Gaussian FWHM (km/s). Default 4.5.
+
+    Returns
+    -------
+    numpy.ndarray
+        Smoothed flux.
+    """
     dv = np.median(np.diff(np.log(w))) * 299792.458; s = fwhm_kms / 2.355 / dv
     k = np.exp(-0.5 * (np.arange(-int(4 * s) - 1, int(4 * s) + 2) / s) ** 2); k /= k.sum()
     return np.convolve(np.pad(f, len(k), mode="edge"), k, "same")[len(k):-len(k)]
