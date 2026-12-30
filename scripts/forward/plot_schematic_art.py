@@ -165,6 +165,7 @@ def justified(fig, over, x0, x1, ytop, text, fontsize=6.2, leading=1.28, color=I
     rend = fig.canvas.get_renderer()
 
     def width(s):
+        """Width of a string at the paragraph's font size, as a fraction of the figure width."""
         t = over.text(0, 0, s, fontsize=fontsize)
         wpx = t.get_window_extent(rend).width
         t.remove()

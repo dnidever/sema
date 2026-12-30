@@ -1,4 +1,4 @@
-"""H-band (1.45-1.82 um) solar target lines with laboratory gf from NIST ASD (graded), for the NSO disk-centre atlas.
+"""H-band (1.45-1.82 um) solar target lines with laboratory gf from NIST ASD (graded), for the NSO disk-center atlas.
 usage: select_lines_ir.py ROOT  -> ROOT/data/linelists/sun_lines_ir.csv
 Each NIST line is matched to its record in synspec's gfATO.19 H-band slice (same species, |dlambda| < 0.06 A, same
 lower level within 2 cm-1), which supplies the damping constants; the window line lists then use the NIST gf for it.

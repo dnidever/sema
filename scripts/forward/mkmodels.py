@@ -16,9 +16,42 @@ nodes = np.array(spec["nodes"], float)
 TARGET = {}
 
 def dT_at(lt, vals):
+    """Delta T at log tau_R values, piecewise linear through the node values (constant beyond the end nodes).
+
+    Parameters
+    ----------
+    lt : numpy.ndarray
+        log tau_R.
+    vals : sequence of float
+        Delta T at the nodes (K).
+
+    Returns
+    -------
+    numpy.ndarray
+        Delta T (K).
+    """
     return np.interp(lt, nodes, np.asarray(vals, float), left=vals[0], right=vals[-1])
 
 def fixed_T(self, n_iter=0, **kw):
+    """Replacement for GiantLayers ``Atmosphere.iterate``: impose T(tau) instead of radiative equilibrium.
+
+    Sets T = T_base + Delta T, solves hydrostatic equilibrium and the radiative transfer at that fixed T, and records the
+    energy diagnostics (emergent Teff and the flux-conservation error per depth) in ``TARGET['diag']``.
+
+    Parameters
+    ----------
+    self : giantlayers.atmos.model.Atmosphere
+        The model being built.
+    n_iter : int, optional
+        Ignored.
+    **kw
+        Ignored.
+
+    Returns
+    -------
+    giantlayers.atmos.model.Atmosphere
+        The model, marked converged.
+    """
     self.T = np.interp(self.log_tau, lt0, T0) + dT_at(self.log_tau, TARGET["dT"])
     self.Pg = None
     self.hydrostatic(sweeps=10)

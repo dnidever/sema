@@ -30,6 +30,19 @@ HDMAP = {"alf Boo": "HD124897", "bet Gem": "HD62509", "alf CMi": "HD61421", "alf
          "del CrB": "HD141714", "zet Her": "HD150680", "alf UMa": "HD95689", "alf Ari": "HD12929", "gam Aql": "HD186791",
          "bet UMi": "HD131873", "mu. UMa": "HD89758", "sig Boo": "HD128167", "32 Gem": "HD50019"}
 def match(n):
+    """GBS v3 HD name for a PEPSI star name.
+
+    Parameters
+    ----------
+    n : str
+        PEPSI name, with Greek letters already written as SIMBAD abbreviations (e.g. ``'alf Boo'``).
+
+    Returns
+    -------
+    str or None
+        HD name present in GBS v3 (via the manual ``HDMAP``, an HD number, or the normalized GBS ``Name`` column),
+        else None.
+    """
     if n in HDMAP: return HDMAP[n] if HDMAP[n] in ghd else None
     if n.startswith("HD "): return n.replace(" ", "") if n.replace(" ", "") in ghd else None
     return gn.get(norm(n))

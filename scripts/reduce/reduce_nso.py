@@ -1,10 +1,10 @@
-"""Reduce the NSO/KPNO disk-centre FTS atlases: Wallace, Hinkle & Livingston (1993) photospheric atlas 7350-11230 A
+"""Reduce the NSO/KPNO disk-center FTS atlases: Wallace, Hinkle & Livingston (1993) photospheric atlas 7350-11230 A
 (files ph*, dir nso_niratl) and the 1.1-1.8 um pages (files wn*, dir nso_photatl).
 usage: reduce_nso.py ROOT   -> ROOT/data/obs/sun/sun_nso_dc.npz (+ entry in nso_summary.json)
 Columns: vacuum wavenumber, solar component (telluric separated by NSO), atmospheric component, observed.
 We keep the solar component, the main 25 cm-1 of each page, mask -1 fills, flag pixels where the atmospheric
 component T < 0.99 (bit TELL; the separated solar spectrum is less certain there) and T < 0.5 as bad, divide by our
-pseudo-continuum, estimate noise per resolution element, and check the wavelength scale against IAG disk centre.
+pseudo-continuum, estimate noise per resolution element, and check the wavelength scale against IAG disk center.
 NOTE: the CCF checks below (dv_vs_iag_*) are unreliable here (low correlation over masked 100-200 A chunks, values
 near -2 km/s); line-minimum matching gives NSO - IAG(mu=1) = -0.21 km/s (MAD 0.16, 151 lines, 7350-7990 A)."""
 import sys, os, re, glob, json, numpy as np
@@ -38,7 +38,7 @@ meta = dict(product="NSO/KPNO FTS disk-centre atlases (Wallace, Hinkle & Livings
             err=f"estimated: noise per 0.02 cm-1 ({k} pixels), from second differences",
             mask_bits={"bad": BAD, f"atm_T<{S.TSUN}": TELL}, range=[float(w[0]), float(w[-1])],
             frac_bad=float(np.mean(mask & BAD > 0)), frac_tell=float(np.mean(mask & TELL > 0)))
-# wavelength scale vs IAG disk centre (7400-7950 A, both air) and IAG flux atlas (8000-10400 A)
+# wavelength scale vs IAG disk center (7400-7950 A, both air) and IAG flux atlas (8000-10400 A)
 zc = np.load(os.path.join(out, "sun_iag_clv.npz")); zf = np.load(os.path.join(out, "sun_iag_flux.npz"))
 fc = np.where(zc["mask"][0] == 0, zc["flux"][0], 1.0); ff = np.where(zf["mask"] == 0, zf["flux"], 1.0)
 fq = np.where(mask == 0, fn_, 1.0)

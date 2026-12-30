@@ -16,8 +16,10 @@ L = pd.read_csv(os.path.join(ROOT, "data/linelists/sun_lines.csv")); L = L[L.tel
 clv = np.load(os.path.join(ROOT, "data/obs/sun/sun_iag_clv.npz")); fx = np.load(os.path.join(ROOT, "data/obs/sun/sun_iag_flux.npz"))
 DV = 0.1                                       # km/s grid for broadening
 def resamp(w, f, g):
+    """Linear interpolation of (w, f) onto the grid g (A)."""
     return np.interp(g, w, f)
 def lngrid(a, b):
+    """Uniform ln-lambda grid from a to b (A) with step ``DV`` (km/s)."""
     return np.exp(np.arange(np.log(a), np.log(b), DV / CL))
 spectra = [(f"mu{m:.2f}", clv["wave"], clv["flux"][k], clv["mask"][k], "I", k) for k, m in enumerate(mus)]
 spectra.append(("flux", fx["wave"], fx["flux"], fx["mask"], "F", None))
@@ -25,6 +27,29 @@ FW = np.arange(0.0, 6.01, 0.25)                 # Gaussian FWHM grid (km/s)
 VS = np.arange(-2.0, 2.001, 0.05)
 PIX = os.environ.get("CONT", "") == "pix"; CTOL = float(os.environ.get("CTOL", "0.01"))
 def linfit_pix(p, m2):
+    """Window fit with continuum pixels: obs = c0 + c1 t + b (model - 1).
+
+    Uses the near-line pixels and the window's continuum pixels; the continuum pixels are 3-sigma clipped once.
+
+    Parameters
+    ----------
+    p : dict
+        Window data: ``oball`` (observed flux on the window grid), ``cp`` (continuum-pixel mask), ``near``
+        (near-line mask), ``t`` (normalized wavelength coordinate for the linear continuum term).
+    m2 : numpy.ndarray
+        Broadened model on the window grid.
+
+    Returns
+    -------
+    c : numpy.ndarray
+        Fitted continuum at every pixel.
+    a : float
+        Line-strength factor b / mean(c) over the near-line pixels.
+    ea : float
+        Its 1-sigma error.
+    chi2 : float
+        Sum of squared residuals in the near-line pixels.
+    """
     ok = np.isfinite(p["oball"]); cp = p["cp"].copy(); f = ok & p["near"]
     for it in range(2):
         sel = f | cp; ts = p["t"] if cp.sum() >= 20 else 0 * p["t"]

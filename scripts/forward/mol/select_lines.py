@@ -25,6 +25,24 @@ else:
 CL = 299792.458; DV = 0.2
 CH = None
 def load(star, var):
+    """Load one selection synthesis.
+
+    Parameters
+    ----------
+    star : str
+        Reference star (subdirectory of the selection directory).
+    var : str
+        Variant name (``all``, ``atoms`` or a molecule).
+
+    Returns
+    -------
+    wave : numpy.ndarray
+        Wavelengths (A).
+    F : numpy.ndarray
+        Normalized flux.
+    chunks : numpy.ndarray
+        Chunk limits (A).
+    """
     z = np.load(os.path.join(SD, star, f"{var}.npz")); return z["wave"], z["F"].astype(float), z["chunks"]
 stars = [s for s in FW if os.path.exists(os.path.join(SD, s, "all.npz"))]
 spec = {}
@@ -32,6 +50,7 @@ for s in stars:
     w, A, CH = load(s, "all")
     g = np.exp(np.arange(np.log(w[0]), np.log(w[-1]), DV / CL)); sg = FW[s] / 2.3548 / DV
     def br(f, w_):
+        """Interpolate a spectrum onto the common grid and broaden it with the star's Gaussian."""
         y = np.interp(g, w_, f)
         # keep chunk gaps (regions) from blending: chunks are contiguous within regions only
         return gaussian_filter1d(y, sg)

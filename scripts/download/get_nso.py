@@ -1,4 +1,4 @@
-"""Download the NSO/KPNO solar disk-centre FTS atlases from nispdata.nso.edu: directory niratl holds files ph08900-
+"""Download the NSO/KPNO solar disk-center FTS atlases from nispdata.nso.edu: directory niratl holds files ph08900-
 ph13575 (Wallace, Hinkle & Livingston 1993 photospheric atlas, 7350-11230 A); directory photatl, files wn5500 and up
 (1.1-1.8 um). Total 330 files, 53 MB.
 usage: python -I get_nso.py DEST      (resumable; skips files present; 3 s between requests: the server returns 403
@@ -8,6 +8,18 @@ NSO = "https://nispdata.nso.edu/ftp/pub/atlas/"
 UA = {"User-Agent": "sema-download/1.0"}
 
 def get(url):
+    """Download a URL and return its content.
+
+    Parameters
+    ----------
+    url : str
+        Address to fetch (300 s timeout).
+
+    Returns
+    -------
+    bytes
+        Response body.
+    """
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as r:
         return r.read()
 

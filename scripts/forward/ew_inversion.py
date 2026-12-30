@@ -13,6 +13,18 @@ cmp_ = json.load(open(CMP))
 names = [k for k in cmp_ if k.startswith("mu")] + ["flux"]
 
 def model_ews(fn):
+    """Model EWs per line from an unbroadened synthesis.
+
+    Parameters
+    ----------
+    fn : str
+        ``synth_windows.py`` output (npz with intensities and flux per window).
+
+    Returns
+    -------
+    dict of int to numpy.ndarray
+        Line index -> EWs (mA) within +-0.25 A of the line: one per synthesis mu, then the flux.
+    """
     z = np.load(fn); W = z["windows"]; out = {}
     for li, x in enumerate(L.wave_air):
         i = int(np.nonzero((W[:, 0] < x) & (W[:, 1] > x))[0][0])
@@ -43,6 +55,22 @@ if LDW > 0:
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "python"))
     from sema.obs.limbdark import ld
     def ldmod(fn):
+        """Model continuum limb darkening from a synthesis.
+
+        Parameters
+        ----------
+        fn : str
+            ``synth_windows.py`` output with intensities.
+
+        Returns
+        -------
+        wc : numpy.ndarray
+            Window centers (A).
+        mus : numpy.ndarray
+            mu values.
+        logI : numpy.ndarray
+            log10 Ic(mu)/Ic(1), shape (nwindow, nmu).
+        """
         z = np.load(fn); W = z["windows"]; Ic = np.array([z[f"w{i}_Ic"] for i in range(len(W))])
         return W.mean(1), z["mus"], np.log10(Ic / Ic[:, [0]])
     wc, mus, lb = ldmod(os.path.join(SYN, "base_v1.0.npz"))

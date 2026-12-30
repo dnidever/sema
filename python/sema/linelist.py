@@ -24,6 +24,20 @@ MASS = [1.008, 4.003, 6.94, 9.012, 10.81, 12.011, 14.007, 15.999, 18.998, 20.180
 Z = {s: i + 1 for i, s in enumerate(SYM)}
 
 def read_ges(path):
+    """Read the Gaia-ESO line list (Heiter et al. 2021, VizieR semicolon-separated table).
+
+    Parameters
+    ----------
+    path : str
+        Path of the ``.tsv`` or ``.tsv.gz`` file (e.g. ``data/linelists/ges_heiter2021.tsv.gz``).
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per line with known element, wavelength and log gf, sorted by wavelength. Numeric columns: ``Ion``,
+        ``lambda`` (A, air), ``loggf``, ``Jlow``, ``Elow`` (eV), ``Jup``, ``Eup`` (eV), ``Rad-damp``, ``Sta-damp``,
+        ``Vdw-damp`` (ABO sigma.alpha if > 0).
+    """
     t = pd.read_csv(path, sep=";", comment="#", skiprows=[1, 2], skipinitialspace=True, dtype=str).dropna(how="all")
     t.columns = [c.strip() for c in t.columns]
     for c in ["Ion", "lambda", "loggf", "Jlow", "Elow", "Jup", "Eup", "Rad-damp", "Sta-damp", "Vdw-damp"]:
@@ -33,6 +47,23 @@ def read_ges(path):
     return t.sort_values("lambda").reset_index(drop=True)
 
 def abo_loggamma6(abo, mass, T=1e4):
+    """Convert Barklem ABO van der Waals parameters to synspec's log gamma6.
+
+    Parameters
+    ----------
+    abo : float or array_like
+        Packed ABO value sigma.alpha: the integer part is the cross-section sigma (bohr radii squared), the fraction is
+        the velocity exponent alpha.
+    mass : float or array_like
+        Atomic mass of the absorber (amu); the perturber is atomic hydrogen.
+    T : float, optional
+        Temperature (K) at which gamma6 is evaluated. Default 1e4 (Kurucz convention).
+
+    Returns
+    -------
+    numpy.ndarray
+        log10 gamma6 (FWHM, rad/s per H atom per cm^-3).
+    """
     sig = np.floor(abo); alpha = abo - sig
     a0 = 0.52917721e-8; k = 1.380649e-16; amu = 1.66053907e-24; v0 = 1e6
     mu = mass * 1.008 / (mass + 1.008) * amu
@@ -41,7 +72,20 @@ def abo_loggamma6(abo, mass, T=1e4):
     return np.log10(g * v0 * sig * a0 ** 2 * (vbar / v0) ** (1 - alpha))
 
 def synspec_atomic(t):
-    """Text records (fixed 102 characters) for the Gaia-ESO rows in t."""
+    """Format Gaia-ESO rows as synspec atomic text records.
+
+    Parameters
+    ----------
+    t : pandas.DataFrame
+        Rows from :func:`read_ges`.
+
+    Returns
+    -------
+    list of str
+        One fixed-width record per line (102 characters, padded): wavelength (nm, air), code Z.ion, log gf,
+        Elow and Eup (cm^-1), J values, log radiative, Stark and van der Waals damping (0 for classical), then
+        the quantum-number flags.
+    """
     z = t.Element.map(Z).values
     code = z + (t.Ion.values - 1) / 100.0
     mass = np.array([MASS[i - 1] for i in z])
@@ -61,7 +105,20 @@ def synspec_atomic(t):
     return out
 
 def windows(waves, half=0.6):
-    """Merged windows [lo, hi] around line wavelengths (A)."""
+    """Merge windows of half-width ``half`` around line wavelengths.
+
+    Parameters
+    ----------
+    waves : array_like
+        Line wavelengths (A).
+    half : float, optional
+        Half-width of each window (A). Default 0.6.
+
+    Returns
+    -------
+    list of [float, float]
+        Sorted, non-overlapping windows ``[lo, hi]`` (A); lines closer than ``2 * half`` share a window.
+    """
     w = np.sort(np.asarray(waves, float)); out = []
     for x in w:
         if out and x - half <= out[-1][1]:
@@ -71,7 +128,22 @@ def windows(waves, half=0.6):
     return out
 
 def molecular_lines(molfile, wins, pad=3.0):
-    """Records of a synspec text molecular list (lambda in nm, sorted) falling in any window +- pad A."""
+    """Select records of a synspec text molecular list that fall in each window.
+
+    Parameters
+    ----------
+    molfile : str
+        synspec text molecular list (wavelength in nm, sorted), e.g. ``gfMOLsun.20``.
+    wins : list of [float, float]
+        Windows (A), as from :func:`windows`.
+    pad : float, optional
+        Margin added on each side of every window (A). Default 3.
+
+    Returns
+    -------
+    dict of int to list of str
+        Window index -> the raw records (without newline) within ``[lo - pad, hi + pad]``.
+    """
     lo = np.array([a for a, b in wins]) - pad; hi = np.array([b for a, b in wins]) + pad
     keep = {i: [] for i in range(len(wins))}
     with open(molfile) as f:
@@ -88,8 +160,25 @@ def molecular_lines(molfile, wins, pad=3.0):
     return keep
 
 def binary_molecular_lines(binfile, wins, pad=3.0, rec=32):
-    """Records (synspec text format) of a synple binary molecular list (`.11`: Fortran records of 4 float64,
-    lambda in nm, code, log gf, Elow in cm^-1; sorted by lambda), e.g. ExoMol TiO gfTiO.20.11, in each window +- pad A."""
+    """Select records of a synple binary molecular list in each window, as synspec text.
+
+    Parameters
+    ----------
+    binfile : str
+        Binary list (``.11``: Fortran records of four float64, wavelength in nm, code, log gf, Elow in cm^-1,
+        sorted by wavelength), e.g. ExoMol TiO ``gfTiO.20.11``.
+    wins : list of [float, float]
+        Windows (A).
+    pad : float, optional
+        Margin on each side of every window (A). Default 3.
+    rec : int, optional
+        Record length in bytes; only 32 is supported.
+
+    Returns
+    -------
+    dict of int to list of str
+        Window index -> synspec text records.
+    """
     dt = np.dtype([("m1", "<i4"), ("w", "<f8"), ("c", "<f8"), ("g", "<f8"), ("e", "<f8"), ("m2", "<i4")])
     assert rec == 32
     a = np.memmap(binfile, dtype=dt, mode="r")
@@ -103,9 +192,30 @@ def binary_molecular_lines(binfile, wins, pad=3.0, rec=32):
 GES_GAP = (6850.0, 8480.0)       # the Gaia-ESO list (HR10/HR15/HR21 ranges) has no lines here
 
 def binary_atomic_lines(binfile, a, b, pad=3.0, strong=30.0, hwin=60.0):
-    """synspec text records from synple's binary gfATO.19.11 (Fortran records: 10 float64 = lambda(nm) code loggf
-    Elow Jlow Eup Jup log Grad log GStark log GvdW, 7 int32 = INEXT ISQL ILQL IPQL ISQU ILQU IPQU), selected like
-    the Gaia-ESO windows: lines within pad A of [a, b], strong lines (log gf > -1) within strong A, H within hwin A."""
+    """Select atomic lines from synple's binary ``gfATO.19.11`` for one window, as synspec text.
+
+    Used in the Gaia-ESO gap (``GES_GAP``, 6850-8480 A) and beyond 8950 A, with the same selection as the Gaia-ESO
+    windows.
+
+    Parameters
+    ----------
+    binfile : str
+        Binary list (Fortran records of 10 float64: wavelength (nm), code, log gf, Elow, Jlow, Eup, Jup, log Grad,
+        log GStark, log GvdW; then 7 int32 quantum-number flags).
+    a, b : float
+        Window limits (A).
+    pad : float, optional
+        All lines within ``pad`` A of the window. Default 3.
+    strong : float, optional
+        Strong lines (log gf > -1) within ``strong`` A. Default 30.
+    hwin : float, optional
+        Hydrogen lines within ``hwin`` A. Default 60.
+
+    Returns
+    -------
+    list of str
+        synspec text records (102 characters, padded).
+    """
     dt = np.dtype([("m1", "<i4"), ("f", "<f8", (10,)), ("i", "<i4", (7,)), ("m2", "<i4")])
     r = np.memmap(binfile, dtype=dt, mode="r"); w = r["f"][:, 0]
     j0, j1 = np.searchsorted(w, [(a - hwin) / 10.0, (b + hwin) / 10.0]); t = np.array(r[j0:j1])

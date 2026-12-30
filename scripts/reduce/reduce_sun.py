@@ -8,6 +8,32 @@ tell = Telluric(os.path.join(ROOT, "data/telluric"))
 summary = {}
 
 def finish(name, w, f, e, extra_bad, meta, ref, fit_t=True, qa=(4300, 7900)):
+    """Finish one solar product: frame check, noise, tellurics, mask and wavelength QA.
+
+    Parameters
+    ----------
+    name : str
+        Product name (key in the summary).
+    w, f : numpy.ndarray
+        Wavelengths (A) as delivered and normalized flux.
+    e : numpy.ndarray or None
+        Errors; None: estimated with ``noise_est``.
+    extra_bad : numpy.ndarray of bool
+        Additional bad pixels.
+    meta : dict
+        Metadata (updated in place and stored in the summary).
+    ref : tuple
+        Vacuum reference ``(wave, flux, ok)`` (the IAG flux atlas).
+    fit_t : bool, optional
+        Fit the telluric model (False for an already corrected product). Default True.
+    qa : tuple of float, optional
+        Wavelength range of the QA chunks (A). Default (4300, 7900).
+
+    Returns
+    -------
+    tuple
+        ``(air wavelengths (A), flux, error, mask, telluric transmission, QA array)``.
+    """
     good = np.isfinite(f) & (f > -0.05) & (f < 1.5) & ~extra_bad
     w, fi = S.frame(w, np.where(good, f, 1.0), ref[:2]); meta["frame"] = fi
     if e is None:
@@ -103,7 +129,7 @@ dd = db - np.convolve(db, np.ones(25) / 25, mode="same")
 summary["noise_check_6000_6100"] = dict(est_err_mu1=float(np.median(zc["err"][0][s])), est_err_mu099=float(np.median(zc["err"][1][s])),
                                         rms_diff_binned_over_sqrt2=float(1.4826 * np.median(np.abs(dd[30:-30])) / np.sqrt(2)))
 print("noise check", summary["noise_check_6000_6100"], flush=True)
-# products comparison: which does IAG23 match, flux or disk centre?
+# products comparison: which does IAG23 match, flux or disk center?
 z23 = np.load(os.path.join(out, "sun_iag23.npz")); zc = np.load(os.path.join(out, "sun_iag_clv.npz")); zf = np.load(os.path.join(out, "sun_iag_flux.npz"))
 cmp = {}
 for lo, hi in ((5200, 5300), (6100, 6200)):

@@ -28,13 +28,36 @@ BAD, TELL, TCOR, CLIP, NOCONT = 1, 2, 4, 8, 16
 
 # ---------------------------------------------------------------------------------------------- wavelengths
 def vac2air(w):
-    """Vacuum -> air (A), the formula used in astrogf (Morton 2000 / Ciddor)."""
+    """Convert vacuum to air wavelengths (formula used in astrogf; Morton 2000 / Ciddor).
+
+    Parameters
+    ----------
+    w : float or array_like
+        Vacuum wavelength(s) (A).
+
+    Returns
+    -------
+    float or numpy.ndarray
+        Air wavelength(s) (A).
+    """
     s2 = (1e4 / w) ** 2
     n = 1 + 0.0000834254 + 0.02406147 / (130 - s2) + 0.00015998 / (38.9 - s2)
     return w / n
 
 
 def air2vac(w):
+    """Convert air to vacuum wavelengths by inverting :func:`vac2air` (three fixed-point iterations).
+
+    Parameters
+    ----------
+    w : float or array_like
+        Air wavelength(s) (A).
+
+    Returns
+    -------
+    numpy.ndarray
+        Vacuum wavelength(s) (A).
+    """
     v = np.array(w, float)
     for _ in range(3):
         v = v * w / vac2air(v)
@@ -42,7 +65,20 @@ def air2vac(w):
 
 
 def berv_vlt(ra, dec, mjd):
-    """Barycentric velocity correction (km/s) for the VLT: v_bary = v_obs + berv."""
+    """Barycentric velocity correction for the VLT (Paranal).
+
+    Parameters
+    ----------
+    ra, dec : float
+        Target coordinates (deg, ICRS).
+    mjd : float
+        Mid-exposure time (MJD, UTC).
+
+    Returns
+    -------
+    float
+        BERV (km/s), defined so that v_bary = v_obs + berv.
+    """
     from astropy.coordinates import SkyCoord, EarthLocation
     from astropy.time import Time
     import astropy.units as u
@@ -53,6 +89,7 @@ def berv_vlt(ra, dec, mjd):
 
 # ---------------------------------------------------------------------------------------------- readers
 def _hget(h, *keys, default=None):
+    """Return the first FITS header value found among ``keys``, else ``default``."""
     for k in keys:
         v = h.get(k)
         if v is not None:
@@ -61,6 +98,7 @@ def _hget(h, *keys, default=None):
 
 
 def _unit_to_A(u, default=1.0):
+    """Factor that converts a FITS wavelength unit string to A (``default`` if not recognized)."""
     u = str(u or "").strip().lower()
     if u in ("nm", "nanometer"):
         return 10.0
@@ -72,8 +110,28 @@ def _unit_to_A(u, default=1.0):
 
 
 def read_file(fn, inst):
-    """-> dict(meta, segs=[dict(wvac, f, e, bad, key)]); wvac in the file's frame (ESPRESSO barycentric, others
-    topocentric), vacuum A."""
+    """Read one ESO phase-3 1D spectrum into segments.
+
+    Parameters
+    ----------
+    fn : str
+        FITS file (ESO ``ADP`` product).
+    inst : {'ESPRESSO', 'UVES', 'CRIRES'}
+        Instrument, which sets the column names and the wavelength frame.
+
+    Returns
+    -------
+    dict
+        ``meta``: header information (file, object, mjd, ra, dec, airmass, resolving power, frame, berv, ...);
+        ``segs``: list of dicts with ``key`` (segment name: ``all`` for ESPRESSO, ``R<resolving power>`` for UVES,
+        ``<setting>_o<order>_d<detector>`` for CRIRES+), ``wvac`` (vacuum A, in the file's frame: ESPRESSO
+        barycentric, others topocentric unless SPECSYS says otherwise), ``f``, ``e`` and ``bad`` (bool mask).
+
+    Raises
+    ------
+    ValueError
+        If ``inst`` is not one of the supported instruments.
+    """
     from astropy.io import fits
     with fits.open(fn, memmap=False) as h:
         p = h[0].header
@@ -99,7 +157,7 @@ def read_file(fn, inst):
             # frame from SPECSYS: most UVES ADPs are TOPOCENT, the 2020-12 FLAMES-UVES batch is HELIOCEN (= barycentric
             # to ~0.01 km/s)
             meta["frame"] = "bary" if str(p.get("SPECSYS", "")).strip().upper() in ("BARYCENT", "HELIOCEN") else "topo"
-            # iodine absorption cell in the beam (planet-search RV programmes): INS OPTI1 NAME = IN
+            # iodine absorption cell in the beam (planet-search RV programs): INS OPTI1 NAME = IN
             meta["iodine"] = str(p.get("HIERARCH ESO INS OPTI1 NAME", "")).strip() == "IN"
             meta["berv"] = berv_vlt(meta["ra"], meta["dec"], mjd)
             w = np.asarray(d["WAVE"][0], float) * _unit_to_A(h[1].columns["WAVE"].unit)
@@ -134,10 +192,30 @@ def read_file(fn, inst):
 
 # ---------------------------------------------------------------------------------------------- tellurics
 class Telluric:
-    """SkyCalc molecular absorption at airmass 1: tau = s_d * tau_dry + s_w * tau_h2o(per mm PWV); s_d ~ airmass,
-    s_w ~ airmass * PWV. Template grid: vacuum A, uniform ln-lambda (R = 400000)."""
+    """SkyCalc molecular telluric absorption model.
+
+    The optical depth at airmass 1 is split into a dry part and an H2O part per mm of precipitable water vapor:
+    tau = s_d * tau_dry + s_w * tau_h2o, with s_d ~ airmass and s_w ~ airmass * PWV. The template grid is in vacuum A,
+    uniform in ln lambda (R = 400000).
+
+    Parameters
+    ----------
+    tdir : str
+        Directory with ``skycalc_pwv1.fits`` and ``skycalc_pwv10.fits``; the derived optical depths are cached there as
+        ``tellurics_tau.npz``.
+
+    Attributes
+    ----------
+    w : numpy.ndarray
+        Template wavelengths (A, vacuum).
+    td, tw : numpy.ndarray
+        Dry and H2O (per mm PWV) optical depths at airmass 1.
+    dlnl : float
+        Median ln-lambda step of the template.
+    """
 
     def __init__(self, tdir):
+        """Load (or build and cache) the dry and H2O optical depths from the SkyCalc files in ``tdir``."""
         npz = os.path.join(tdir, "tellurics_tau.npz")
         if not os.path.exists(npz):
             from astropy.io import fits
@@ -152,7 +230,24 @@ class Telluric:
         self.dlnl = np.median(np.diff(np.log(self.w)))
 
     def model(self, wobs, s_d, s_w, R):
-        """Transmission at observer-frame vacuum wavelengths wobs, convolved to resolving power R."""
+        """Telluric transmission at observer-frame wavelengths.
+
+        Parameters
+        ----------
+        wobs : numpy.ndarray
+            Observer-frame vacuum wavelengths (A).
+        s_d : float
+            Scale of the dry optical depth (~ airmass).
+        s_w : float
+            Scale of the H2O optical depth (~ airmass * PWV in mm).
+        R : float
+            Resolving power of the Gaussian smoothing.
+
+        Returns
+        -------
+        numpy.ndarray
+            Transmission at ``wobs`` (1 outside the SkyCalc range, 370-2500 nm).
+        """
         lo, hi = np.searchsorted(self.w, [wobs.min() * 0.998, wobs.max() * 1.002])
         if hi - lo < 10:                                   # outside the SkyCalc range (370-2500 nm)
             return np.ones(len(wobs))
@@ -163,7 +258,24 @@ class Telluric:
 
 
 def _rough(y, ok, sel, nsm):
-    """Roughness of y in the selected pixels: residual from a running median."""
+    """Roughness of ``y`` in the selected pixels: mean squared relative residual from a running median.
+
+    Parameters
+    ----------
+    y : numpy.ndarray
+        Spectrum.
+    ok : numpy.ndarray of bool
+        Good pixels.
+    sel : numpy.ndarray of bool
+        Pixels where the roughness is evaluated.
+    nsm : int
+        Running-median width (pixels).
+
+    Returns
+    -------
+    float
+        Roughness (inf if fewer than 30 pixels are selected).
+    """
     m = ok & np.isfinite(y)
     if sel.sum() < 30:
         return np.inf
@@ -174,8 +286,23 @@ def _rough(y, ok, sel, nsm):
 
 
 def _seg_shift(s, T, vmax=6.0):
-    """Velocity of the telluric lines in segment s relative to the model T (observer frame), by CCF; nan if the
-    segment has too few telluric pixels. Observed telluric lines sit at w_true * (1 + dv/c)."""
+    """Velocity of the telluric lines of one segment relative to the telluric model, by CCF.
+
+    Parameters
+    ----------
+    s : dict
+        Segment with ``wobs`` (observer-frame vacuum A), ``f`` and ``bad``.
+    T : numpy.ndarray
+        Telluric model transmission at ``s['wobs']``.
+    vmax : float, optional
+        Half-width of the coarse velocity search (km/s). Default 6.
+
+    Returns
+    -------
+    float
+        Shift (km/s); observed telluric lines sit at w_true * (1 + dv/c). NaN if the segment has too few telluric
+        pixels or the CCF peak is below 0.5.
+    """
     sel = ~s["bad"] & (T < 0.97) & (T > 0.2)
     if sel.sum() < 50:
         return np.nan
@@ -190,10 +317,31 @@ def _seg_shift(s, T, vmax=6.0):
 
 
 def fit_telluric(F, tell, berv, fit_shift=True):
-    """For one file: (1) zero-point shift of each segment's wavelengths from its telluric lines (segments without
-    enough tellurics get the median shift of their setting/file); (2) dry scale, H2O column and resolving power by
-    least squares of y = a * T in telluric pixels (y = flux / pseudo-continuum, a free per segment); (3) shifts again
-    with the fitted model. Sets s["wobs"] (corrected observer frame), s["wvac"] (corrected, file frame), s["T"]."""
+    """Fit the telluric model to one file.
+
+    Steps: (1) zero-point shift of each segment's wavelengths from its telluric lines (segments without enough
+    tellurics get the median shift of their file); (2) dry scale, H2O column and resolving power by least squares of
+    y = a T in telluric pixels (y = flux / pseudo-continuum, a free per segment), on grids; (3) shifts again with the
+    fitted model.
+
+    Parameters
+    ----------
+    F : dict
+        File from :func:`read_file`; its segments are updated in place with ``wobs`` (corrected observer frame),
+        ``wvac`` (corrected, file frame), ``T`` (transmission) and ``dv`` (km/s).
+    tell : Telluric
+        Telluric model.
+    berv : float
+        Barycentric correction (km/s).
+    fit_shift : bool, optional
+        Fit the per-segment zero-point shifts. Default True.
+
+    Returns
+    -------
+    dict
+        Fit summary: ``s_d``, ``s_w``, ``R``, ``nsel`` (telluric pixels), ``chi`` and ``chi_nom`` (cost of the fitted and
+        nominal models), ``R_at_edge``, ``seg_dv`` and ``seg_dv_measured``.
+    """
     meta = F["meta"]
     am = meta["airmass"]; R0 = meta["R_header"] if np.isfinite(meta["R_header"]) else 80000.0
     for s in F["segs"]:
@@ -202,6 +350,7 @@ def fit_telluric(F, tell, berv, fit_shift=True):
     par = dict(s_d=am, s_w=am * 2.5, R=R0)
 
     def shifts():
+        """Measure and apply the per-segment telluric zero-point shifts for the current parameters."""
         dv = np.array([_seg_shift(s, tell.model(s["wobs"], par["s_d"], par["s_w"], par["R"])) for s in F["segs"]])
         fill = np.nanmedian(dv) if np.isfinite(dv).any() else 0.0
         for s, d in zip(F["segs"], dv):
@@ -221,6 +370,18 @@ def fit_telluric(F, tell, berv, fit_shift=True):
         best["note"] = "few telluric pixels: nominal model"
     else:
         def cost(sd, sw, R):
+            """Mean squared residual of y = a T over the telluric pixels of all segments.
+
+            Parameters
+            ----------
+            sd, sw, R : float
+                Dry scale, H2O scale and resolving power of the telluric model.
+
+            Returns
+            -------
+            float
+                Cost per pixel.
+            """
             c, n = 0.0, 0
             for s, se, k in zip(F["segs"], sel, ks):
                 if se.sum() < 30 or k is None:
@@ -252,7 +413,27 @@ def fit_telluric(F, tell, berv, fit_shift=True):
 
 # ---------------------------------------------------------------------------------------------- continuum, CCF
 def continuum(w, f, ok, binv=250.0, pct=92.0):
-    """Pseudo-continuum: pct-th percentile in bins of binv km/s, then a running median over 3 bins."""
+    """Pseudo-continuum: a high percentile of the flux in velocity bins, then a 3-bin running median.
+
+    Parameters
+    ----------
+    w : numpy.ndarray
+        Wavelengths (A).
+    f : numpy.ndarray
+        Flux.
+    ok : numpy.ndarray of bool
+        Pixels that may be used.
+    binv : float, optional
+        Bin width (km/s). Default 250.
+    pct : float, optional
+        Percentile taken in each bin. Default 92.
+
+    Returns
+    -------
+    numpy.ndarray or None
+        Continuum at every pixel (linear interpolation between bin centers), or None if fewer than two bins have
+        15 good pixels.
+    """
     lw = np.log(w)
     edges = np.arange(lw[0], lw[-1] + binv / CL, binv / CL)
     cx, cy = [], []
@@ -269,6 +450,27 @@ def continuum(w, f, ok, binv=250.0, pct=92.0):
 
 
 def ccf(w, f, ok, tw, tf, vgrid):
+    """Cross-correlation velocity of a spectrum against a template on a velocity grid.
+
+    Parameters
+    ----------
+    w, f : numpy.ndarray
+        Wavelengths (A) and normalized flux of the spectrum.
+    ok : numpy.ndarray of bool
+        Usable pixels.
+    tw, tf : numpy.ndarray
+        Template wavelengths (A, same air/vacuum convention as ``w``) and normalized flux.
+    vgrid : numpy.ndarray
+        Trial velocities (km/s), uniformly spaced.
+
+    Returns
+    -------
+    v : float
+        Velocity of the spectrum relative to the template (km/s; parabolic peak interpolation). NaN if fewer than
+        200 pixels overlap.
+    c : float
+        Normalized CCF value at the peak.
+    """
     m = ok & (w > tw[0] * 1.001) & (w < tw[-1] * 0.999) & np.isfinite(f)
     if m.sum() < 200:
         return np.nan, np.nan
@@ -287,6 +489,22 @@ def ccf(w, f, ok, tw, tf, vgrid):
 
 
 def ccf2(w, f, ok, tw, tf, vmax=200.0):
+    """Two-stage CCF velocity: a 1 km/s grid over +-vmax, then a 0.05 km/s grid over +-3 km/s.
+
+    Parameters
+    ----------
+    w, f, ok, tw, tf
+        As for :func:`ccf`.
+    vmax : float, optional
+        Half-width of the coarse search (km/s). Default 200.
+
+    Returns
+    -------
+    v : float
+        Velocity (km/s).
+    c : float
+        CCF peak value.
+    """
     v0, c0 = ccf(w, f, ok, tw, tf, np.arange(-vmax, vmax + 0.1, 1.0))
     if not np.isfinite(v0):
         return v0, c0
@@ -294,7 +512,19 @@ def ccf2(w, f, ok, tw, tf, vmax=200.0):
 
 
 def load_templates(root):
-    """Arcturus templates, rest frame, air: optical (Hinkle+2000) and near-IR (astrogf reduction)."""
+    """Load the Arcturus radial-velocity templates (rest frame, air wavelengths).
+
+    Parameters
+    ----------
+    root : str
+        Directory with ``arcturus_hinkle2000.txt.gz`` (optical, Hinkle et al. 2000) and
+        ``arcturus_nir_astrogf.npz`` (near-IR, astrogf reduction).
+
+    Returns
+    -------
+    dict
+        ``opt`` and ``nir``: each a tuple (wavelength in A, normalized flux), telluric-free pixels only.
+    """
     t = {}
     a = np.loadtxt(os.path.join(root, "arcturus_hinkle2000.txt.gz"))
     ok = (a[:, 1] > 0) & (a[:, 3] > 0.98)
@@ -306,6 +536,20 @@ def load_templates(root):
 
 
 def template_for(w, T):
+    """Choose the Arcturus template that covers a wavelength range.
+
+    Parameters
+    ----------
+    w : numpy.ndarray
+        Wavelengths of a segment (A).
+    T : dict
+        Templates from :func:`load_templates`.
+
+    Returns
+    -------
+    tuple or None
+        The first of ``opt``/``nir`` that overlaps more than 30% of the range, else None.
+    """
     lo, hi = np.nanmin(w), np.nanmax(w)
     for k in ("opt", "nir"):
         tw = T[k][0]
@@ -316,6 +560,28 @@ def template_for(w, T):
 
 # ---------------------------------------------------------------------------------------------- per-file prep
 def prep_file(F, tell, T):
+    """Prepare one file for co-adding: tellurics, mask, normalization and radial velocity.
+
+    Fits the telluric model (zero-point shifts for CRIRES+ only), builds the mask bits, divides out the transmission
+    where T >= TCUT, puts the wavelengths in the barycentric frame, normalizes each segment by its pseudo-continuum and
+    measures the RV of each segment against the Arcturus template (median over segments).
+
+    Parameters
+    ----------
+    F : dict
+        File from :func:`read_file` (updated in place).
+    tell : Telluric
+        Telluric model.
+    T : dict
+        Templates from :func:`load_templates`.
+
+    Returns
+    -------
+    dict
+        ``F``, with per-segment ``mask``, ``fc``/``ec`` (telluric-corrected flux and error), ``wbar`` (barycentric
+        vacuum A), ``cont``, ``fn``/``en`` (normalized flux and error) and ``meta['rv']`` (km/s, NaN if no template
+        applies).
+    """
     meta = F["meta"]
     # telluric zero-point shifts only for CRIRES+ (ESPRESSO: laser-comb scale, better than the telluric model's
     # ~0.1 km/s pressure-shift zero point; UVES: too few telluric lines in most settings)
@@ -357,8 +623,29 @@ def prep_file(F, tell, T):
 
 # ---------------------------------------------------------------------------------------------- co-add
 def coadd(pieces, dlnl):
-    """pieces: list of dict(w (rest air), f, e, mask). Common ln-lambda grid over the union; inverse-variance mean
-    of good pixels; 5-sigma single-file outliers clipped once."""
+    """Co-add pieces of spectra on a common ln-lambda grid.
+
+    Inverse-variance mean of good pixels. Files that deviate strongly from the others (groups of three or more) are
+    dropped unless they bring their own coverage, and narrow (<= 3 pixel) 5-sigma excursions are clipped once.
+
+    Parameters
+    ----------
+    pieces : list of dict
+        Each with ``w`` (rest-frame air A), ``f``, ``e``, ``mask`` and optionally ``file``.
+    dlnl : float
+        Grid step in ln lambda.
+
+    Returns
+    -------
+    grid : numpy.ndarray
+        Wavelengths (A).
+    f, e : numpy.ndarray
+        Co-added flux and error.
+    mask : numpy.ndarray of int16
+        Mask bits (BAD, TELL, TCOR, CLIP).
+    rejected : list of str
+        Files dropped from the co-add.
+    """
     lo = min(p["w"][0] for p in pieces); hi = max(p["w"][-1] for p in pieces)
     grid = np.exp(np.arange(np.log(lo), np.log(hi), dlnl))
     F, W, M = [], [], []
@@ -422,6 +709,32 @@ def coadd(pieces, dlnl):
 
 # ---------------------------------------------------------------------------------------------- star driver
 def reduce_star(star, inst, rawdir, outdir, tell, T, name=""):
+    """Reduce all files of one star and instrument and write the npz product.
+
+    Parameters
+    ----------
+    star : str
+        Star key (directory name under ``rawdir/inst``, e.g. a HIP identifier).
+    inst : {'ESPRESSO', 'UVES', 'CRIRES'}
+        Instrument.
+    rawdir : str
+        Root of the raw files: ``rawdir/<inst>/<star>/*.fits``.
+    outdir : str
+        Output directory; the product is ``<outdir>/<star>_<inst>.npz`` (written atomically).
+    tell : Telluric
+        Telluric model.
+    T : dict
+        Templates from :func:`load_templates`.
+    name : str, optional
+        Common name of the star, stored in the metadata.
+
+    Returns
+    -------
+    tuple or None
+        ``(filename, meta, wavelength_qa, arrays)``, or None if there are no usable files. The npz holds ``wave``
+        (air, rest frame, A), ``flux``, ``err``, ``mask``, ``tell``, ``seg``, the wavelength-QA arrays ``wq_w``,
+        ``wq_dv``, ``wq_src`` and ``meta`` (JSON string).
+    """
     files = sorted(glob.glob(os.path.join(rawdir, inst, star, "*.fits")))
     if not files:
         return None
@@ -484,6 +797,7 @@ def reduce_star(star, inst, rawdir, outdir, tell, T, name=""):
 
 
 def _js(o):
+    """JSON fallback for numpy scalars and arrays (anything else becomes its string)."""
     if isinstance(o, (np.floating, np.integer)):
         return o.item()
     if isinstance(o, np.ndarray):
@@ -492,8 +806,27 @@ def _js(o):
 
 
 def wavelength_qa(Fs, out, T, tell, inst):
-    """Chunk velocities of the co-add against the Arcturus template (src 0), and, for each file, of each segment
-    against its telluric model in the observer frame (src 1; the absolute scale)."""
+    """Wavelength quality checks of a co-add.
+
+    Parameters
+    ----------
+    Fs : list of dict
+        Prepared files (:func:`prep_file`).
+    out : dict
+        Co-add arrays (``w``, ``f``, ``mask``, ``seg``, ``seginfo``).
+    T : dict
+        Templates from :func:`load_templates`.
+    tell : Telluric
+        Telluric model.
+    inst : str
+        Instrument (sets the chunk size: 30 A optical, 50 A CRIRES+).
+
+    Returns
+    -------
+    dict
+        ``w`` (A), ``dv`` (km/s) and ``src``: 0 = chunk of the co-add against the Arcturus template, 1 = segment against
+        its telluric model in the observer frame (absolute scale), 2 = overlapping segments of different settings.
+    """
     W, DV, S = [], [], []
     chunk = 30.0 if inst != "CRIRES" else 50.0
     w, f, m = out["w"], out["f"], out["mask"]

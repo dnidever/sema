@@ -29,6 +29,18 @@ for st in cfg["stars"]:
     st["cmp"] = f"{tag}_v{v}_am_cmpw.json"
 cfg["lines"] = comb
 def ref(n):
+    """Nearest reference star (in Teff/400 K and log g) to a star, used for the molecular-purity flags.
+
+    Parameters
+    ----------
+    n : str
+        Star name.
+
+    Returns
+    -------
+    str
+        Name of the reference star in ``REFS``.
+    """
     t, g = TL.get(n) or (G[n]["teff"], G[n]["logg"])
     return min(REFS, key=lambda r: ((t - REFS[r][0]) / 400) ** 2 + (g - REFS[r][1]) ** 2)
 cfg["mol"] = dict(species=sorted(set(M.species)), line_sig=0.03, band_sig=0.3, tie={"TiO": "Ti I"},

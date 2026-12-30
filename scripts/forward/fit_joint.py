@@ -4,7 +4,7 @@ usage: fit_joint.py CONFIG.json OUTPREFIX
 Per star: Delta T at the 9 log tau_R nodes (relative to the star's current model), optionally a vmicro change (if a
 second base synthesis at another vmicro is given), and (except for the first star) one log-abundance offset per species.
 Shared: one offset per line (gf error plus the first star's abundances), common to all stars and spectra.
-So the Sun's centre-to-limb data calibrate each line's gf, and another star's T(tau) is set by how its EWs differ
+So the Sun's center-to-limb data calibrate each line's gf, and another star's T(tau) is set by how its EWs differ
 from what the calibrated lines predict, line by line (classical differential analysis, but for the structure).
 
 Data: log10 a per window, the line-strength factor of obs = c + b (model_cur - 1), a = b/c, from compare_obs.py
@@ -29,13 +29,43 @@ from scipy.ndimage import gaussian_filter1d
 CL = 299792.458; DV = 0.1
 
 def linfit(ob, m2):
-    """ob = c + b (m2 - 1): continuum c and line-strength factor a = b / c (same estimator as compare_*.py)."""
+    """Line-strength factor of one window by linear least squares.
+
+    Fits ob = c + b (m2 - 1), the same estimator as ``compare_obs.py`` and ``compare_flux.py``.
+
+    Parameters
+    ----------
+    ob : numpy.ndarray
+        "Observed" profile (here: a perturbed model, broadened).
+    m2 : numpy.ndarray
+        Reference profile (the Jacobian model, broadened), on the same pixels.
+
+    Returns
+    -------
+    float
+        a = b / c.
+    """
     X = np.vstack([np.ones(len(m2)), m2 - 1]).T
     (c, b), *_ = np.linalg.lstsq(X, ob, rcond=None); return b / c
 
 def profiles(fn, fwhm, half):
-    """Broadened model profiles per window on the comparison's log-lambda grid; fwhm: {spectrum name: km/s}.
-    Spectrum names mu<..> use the intensities (column = position in the synthesis mu list), 'flux' the flux."""
+    """Broadened model profiles per window, on the comparison's log-lambda grid.
+
+    Parameters
+    ----------
+    fn : str
+        ``synth_windows.py`` output (npz).
+    fwhm : dict of str to float
+        Spectrum name -> Gaussian FWHM (km/s). Names ``mu<value>`` use the intensity column of that mu,
+        ``flux`` uses the flux.
+    half : float
+        Only pixels within +-half (A) of a target line are kept.
+
+    Returns
+    -------
+    dict
+        ``(spectrum name, window index)`` -> broadened profile at the near-line pixels.
+    """
     z = np.load(fn); W = z["windows"]; mus = list(np.round(z["mus"], 2)); out = {}
     for i, (a, b) in enumerate(W):
         if f"w{i}_F" not in z.files:
@@ -54,7 +84,20 @@ def profiles(fn, fwhm, half):
     return out
 
 def model_ews(fn, half):
-    """EWs per line (unbroadened synthesis, +-half A): columns = the synthesis mu values, then flux."""
+    """EWs per line from an unbroadened synthesis.
+
+    Parameters
+    ----------
+    fn : str
+        ``synth_windows.py`` output (npz).
+    half : float
+        Integration half-width around each line (A).
+
+    Returns
+    -------
+    dict of int to numpy.ndarray
+        Line index -> EWs (mA): one per synthesis mu value, then the flux.
+    """
     z = np.load(fn); W = z["windows"]; nmu = len(z["mus"]); out = {}
     for li, x in enumerate(L.wave_air):
         k = np.nonzero((W[:, 0] < x) & (W[:, 1] > x))[0]
@@ -69,6 +112,20 @@ def model_ews(fn, half):
     return out
 
 def loga(P, ref):
+    """log10 of the line-strength factor of each window of P against ref.
+
+    Parameters
+    ----------
+    P : dict
+        Profiles of a perturbed model (from :func:`profiles`).
+    ref : dict
+        Profiles of the Jacobian model, same keys.
+
+    Returns
+    -------
+    dict
+        Key -> log10 a (a floored at 1e-3), for keys present in both.
+    """
     return {k: np.log10(max(linfit(P[k], ref[k]), 1e-3)) for k in ref if k in P}
 
 blocks = []       # per star: dict(rows, y, J (nrow, npar_star), species, sig, window index)
@@ -131,6 +188,7 @@ for st in cfg["stars"]:
     if st.get("ld"):
         sys.path[:0] = [os.path.join(ROOT, "code"), os.path.join(ROOT, "python")]; from sema.obs.limbdark import ld
         def ldmod(fn):
+            """Model continuum limb darkening, log10 Ic(mu)/Ic(1) per window, from a synthesis npz."""
             z = np.load(fn); W = z["windows"]; Ic = np.array([z[f"w{i}_Ic"] for i in range(len(W))])
             return W.mean(1), z["mus"], np.log10(Ic / Ic[:, [0]])
         wc, mus, lj = ldmod(os.path.join(d, st["jac"])); lc = ldmod(os.path.join(d, st["cur"]))[2]
@@ -152,6 +210,7 @@ for st in cfg["stars"]:
     if st.get("fluxcons"):  # flux-conservation prior: total (rad + conv) flux error -> 0 at the given log tau
         fc = st["fluxcons"]; tf = st["teff"]
         def fe(f):
+            """Flux-conservation error of a model at the configured log tau values (from its ``*.mod.flux.json``)."""
             d = json.load(open(f)); return np.interp(fc["taus"], d["log_tau_if"], d["ferr"])
         f0 = fe(tf["jac"].format(j="")); fp = [fe(tf["pert"].format(j=j)) for j in range(nn)]; fcur = fe(tf["cur"])
         for m, lt in enumerate(fc["taus"]):
@@ -186,6 +245,30 @@ bands = sorted(MSP & set(L.species[lines_all])) if len(lines_all) else []
 bcol = {m: npar + j for j, m in enumerate(bands)}; npar += len(bands)     # one shared strength scale per molecule
 
 def design(sel=None):
+    """Build the design matrix of the joint fit.
+
+    Columns: for each star, Delta T at the nodes, optionally d vmicro, and its species offsets; then one shared offset
+    per line; then one strength scale per molecule. Rows: the star blocks' measurements, then the lab-gf prior rows
+    (``gf_prior``) and the band-scale prior rows (``mol.band_sig``).
+
+    Parameters
+    ----------
+    sel : list of numpy.ndarray or None, optional
+        Per star, the measurement indices to use (with repeats, for the bootstrap). None: all.
+
+    Returns
+    -------
+    A : numpy.ndarray
+        Design matrix, shape (nrow, npar).
+    y : numpy.ndarray
+        Data (dex, or K for Teff rows).
+    s : numpy.ndarray
+        1-sigma errors of the rows.
+    D : numpy.ndarray
+        Second-difference smoothing rows of each star's Delta T (weighted by ``lam_w``).
+    lid : numpy.ndarray
+        Line index of each row (-1 LD/Teff/flux rows, -2 gf prior, -3 band prior).
+    """
     A, y, s, lid = [], [], [], []
     for k, b in enumerate(blocks):
         idx = np.arange(len(b["y"])) if sel is None else sel[k]
@@ -210,7 +293,7 @@ def design(sel=None):
         a = np.zeros(npar); a[c] = 1.0; A.append(a); y.append(0.0); s.append(MOL.get("band_sig", 0.3)); lid.append(-3)
     A = np.array(A); y = np.array(y); s = np.array(s)
     D = []
-    LW = cfg.get("lam_w") or [1.0] * (nn - 2)   # per-row smoothing weight (row m is centred on node m+1); < 1 loosens
+    LW = cfg.get("lam_w") or [1.0] * (nn - 2)   # per-row smoothing weight (row m is centered on node m+1); < 1 loosens
     for k in range(len(blocks)):
         for m in range(nn - 2):
             d = np.zeros(npar); d[lay[k]["t"] + m:lay[k]["t"] + m + 3] = np.sqrt(LW[m]) * np.array([1, -2, 1]); D.append(d)
@@ -219,6 +302,20 @@ def design(sel=None):
     return A, y, s, np.array(D), np.array(lid)
 
 def solve(A, y, s, D):
+    """Regularized weighted least squares.
+
+    Minimizes |(A x - y) / s|^2 + lam |D x|^2; parameters that no row constrains are left at zero.
+
+    Parameters
+    ----------
+    A, y, s, D : numpy.ndarray
+        As returned by :func:`design`.
+
+    Returns
+    -------
+    numpy.ndarray
+        Parameter vector, length npar.
+    """
     keep = np.abs(A).sum(0) > 0
     AA = np.vstack([A[:, keep] / s[:, None], np.sqrt(lam) * D[:, keep]]); yy = np.concatenate([y / s, np.zeros(len(D))])
     x = np.zeros(npar); x[keep] = np.linalg.lstsq(AA, yy, rcond=None)[0]; return x

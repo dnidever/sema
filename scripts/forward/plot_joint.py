@@ -5,6 +5,20 @@ import sys, json, numpy as np, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 
 def read_marcs(fn):
+    """Read log tau_R and T from a MARCS-format model.
+
+    Parameters
+    ----------
+    fn : str
+        Model file.
+
+    Returns
+    -------
+    lt : numpy.ndarray
+        log tau_R.
+    T : numpy.ndarray
+        Temperature (K).
+    """
     L = open(fn).read().splitlines(); i = [k for k, l in enumerate(L) if "lgTauR" in l][0]; lt, T = [], []
     for l in L[i + 1:]:
         p = l.split()

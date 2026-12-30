@@ -31,6 +31,20 @@ if not os.path.exists(os.path.join(LD, "done")):
         open(os.path.join(LD, f"c{i:03d}.mol"), "w").write("\n".join(m) + "\n")
     open(os.path.join(LD, "done"), "w").write("ok\n")
 def mol_subset(i, var):
+    """Write the molecular line list of one chunk for a variant.
+
+    Parameters
+    ----------
+    i : int
+        Chunk index.
+    var : str
+        ``all`` (every molecule), ``atoms`` (none) or a molecule name in ``CODES``.
+
+    Returns
+    -------
+    str
+        Path of a temporary molecular list in ``$TMPDIR`` (a dummy weak C2 line if empty, since synspec needs one).
+    """
     m = open(os.path.join(LD, f"c{i:03d}.mol")).read().splitlines()
     if var == "all":
         keep = m

@@ -75,6 +75,22 @@ for i, (a, b) in enumerate(W):
         ms6 = gaussian_filter1d(per[-1]["ms"], 6.0 / 2.3548 / DV); per[-1]["cp"] = ~bb & ~near & (ms6 > 1 - CTOL)
 
 def best_v(p, mb):
+    """Best velocity shift of the broadened model for one window.
+
+    Parameters
+    ----------
+    p : dict
+        Window data (``ob`` observed flux, ``g`` ln-lambda grid in A, plus what ``linfit`` needs).
+    mb : numpy.ndarray
+        Broadened model on ``p['g']``.
+
+    Returns
+    -------
+    v : float
+        Shift from the grid ``VS`` (km/s) that minimizes chi^2.
+    chi2 : float
+        chi^2 of the ``linfit`` at that shift.
+    """
     c2 = [linfit(p["ob"], np.interp(p["g"], p["g"] * (1 + v / CL), mb), p)[3] for v in VS]
     iv = int(np.argmin(c2)); return VS[iv], c2[iv]
 chi = np.zeros(len(FW))
