@@ -223,6 +223,102 @@ for st in cfg["stars"]:
     print(f"{st['name']}: {nline} window measurements ({len(set(li_) - {-1})} windows), {len(y) - nline} LD points; "
           f"median y {np.median(y[:nline]):+.4f}, rms {np.std(y[:nline]):.4f}", flush=True)
 
+def prev_offsets(st):
+    """Total node offsets of a star's current model from its base (it0) model.
+
+    Mirrors the bookkeeping in ``giants/iterate.py``: giants and dwarfs keep their offsets in
+    ``models/giants/<name>/spec_<CUR>.json``; the Sun and Arcturus in ``scripts/forward/{sun,arc}_<CUR>.json``.
+
+    Parameters
+    ----------
+    st : dict
+        The star's entry in the fit config (uses ``name`` and ``cur``).
+
+    Returns
+    -------
+    numpy.ndarray
+        Offsets at the ``nn`` nodes, in K (zeros for the it0 model).
+
+    Raises
+    ------
+    FileNotFoundError
+        If the current model's spec file does not exist.
+    """
+    n = st["name"]; cur = st["cur"].split("_v")[0]
+    if n in ("sun", "arcturus"):
+        p = os.path.join(ROOT, "scripts/forward", ("sun" if n == "sun" else "arc") + f"_{cur}.json")
+    elif cur == "it0":
+        return np.zeros(nn)
+    else:
+        p = os.path.join(ROOT, "models/giants", n, f"spec_{cur}.json")
+    return np.array(json.load(open(p))["models"][cur], float)
+
+def node_diagnostics(b, tie):
+    """How well a star's measurements constrain its temperature structure, node by node.
+
+    The species offsets are free in the fit, so for each species the part of the Jacobian that a uniform abundance
+    change can mimic is projected out first (in the 1/sigma-weighted space). What is left is what the lines can
+    say about T(tau). Shared line offsets, vmicro and smoothing are ignored here.
+
+    Parameters
+    ----------
+    b : dict
+        A star block (keys ``J``, ``sig``, ``sp``, ``li``, ``name``).
+    tie : dict
+        Molecule-to-atom ties (``mol.tie``); tied species share one offset.
+
+    Returns
+    -------
+    dict
+        ``mode_err``: 1-sigma error (K) of each singular mode of the weighted Jacobian, best first;
+        ``modes``: the matching node patterns (rows, unit length);
+        ``node_err``: per species group, the error (K) a single node would have if it were the only free node.
+    """
+    Jw = b["J"][:, :nn] / b["sig"][:, None]; u = 1.0 / b["sig"]
+    grp = np.array([tie.get(s, s) if l >= 0 else s for s, l in zip(b["sp"], b["li"])], dtype=object)
+    for g in set(grp[b["li"] >= 0]):                     # remove what a free species offset can absorb
+        k = grp == g; uk = u[k]
+        Jw[k] -= np.outer(uk, uk @ Jw[k]) / (uk @ uk)
+    s, V = np.linalg.svd(Jw, full_matrices=False)[1:]
+    node_err = {}
+    for g in sorted(set(b["sp"])):
+        info = (Jw[b["sp"] == g] ** 2).sum(0)
+        node_err[g] = np.where(info > 0, 1 / np.sqrt(np.maximum(info, 1e-30)), np.inf)
+    return dict(mode_err=1 / s, modes=V, node_err=node_err)
+
+if cfg.get("dump_jac"):                   # optional: save each star's measurement rows for offline checks
+    np.savez(OUT + "_jac.npz", **{f"{b['name']}__{k}": b[k] for b in blocks for k in ("J", "y", "sig", "sp", "li", "rows")})
+DIAG = {}
+for b in blocks:                                          # print the constraint diagnostics for every star
+    dg = node_diagnostics(b, TIE); DIAG[b["name"]] = dg
+    print(f"\n-- {b['name']}: T(tau) mode errors (K): " + " ".join(f"{e:.0f}" if e < 1e5 else "inf" for e in dg["mode_err"]))
+    for m in range(3):
+        print("   mode %d: %s" % (m, " ".join(f"{v:+.2f}" for v in dg["modes"][m])))
+    print("   single-node error (K) by species, nodes " + " ".join(f"{x:+.1f}" for x in nodes))
+    for g, e in dg["node_err"].items():
+        print(f"   {g:6s} " + " ".join(f"{v:6.0f}" if v < 1e5 else "   inf" for v in e))
+
+AMP = cfg.get("amp_sig")   # prior on the TOTAL offset from the base model, K per node (scalar or list); None = off
+PREV = [prev_offsets(st) for st in cfg["stars"]] if AMP is not None or any("amp_sig" in st for st in cfg["stars"]) else None
+def amp_sigma(st):
+    """Per-node width (K) of the amplitude prior for one star: its own ``amp_sig`` if set, else the config's.
+
+    Parameters
+    ----------
+    st : dict
+        The star's entry in the fit config.
+
+    Returns
+    -------
+    numpy.ndarray or None
+        Width at each node in K (``inf`` = no prior at that node), or None if no prior applies.
+    """
+    a = st.get("amp_sig", AMP)
+    if a is None:
+        return None
+    a = np.broadcast_to(np.array(a, float), (nn,)).copy(); a[~np.isfinite(a) | (a <= 0)] = np.inf
+    return a
+
 # --- parameter layout ---
 lines_all = sorted(set(np.concatenate([b["li"][b["li"] >= 0] for b in blocks])))
 LO = cfg.get("line_offsets", True)      # False: no shared line offsets, species offsets for every star (lab gf as is)
@@ -291,6 +387,15 @@ def design(sel=None):
             a = np.zeros(npar); a[lcol[l]] = 1.0; A.append(a); y.append(0.0); s.append(gsig[l]); lid.append(-2)
     for m, c in bcol.items():            # weak prior on each molecular band scale
         a = np.zeros(npar); a[c] = 1.0; A.append(a); y.append(0.0); s.append(MOL.get("band_sig", 0.3)); lid.append(-3)
+    if PREV is not None:                 # amplitude prior: (current offset + step) ~ 0 +- amp_sig, node by node
+        for k, st in enumerate(cfg["stars"]):
+            sa = amp_sigma(st)
+            if sa is None:
+                continue
+            for j in range(nn):
+                if np.isfinite(sa[j]):
+                    a = np.zeros(npar); a[lay[k]["t"] + j] = 1.0
+                    A.append(a); y.append(-PREV[k][j]); s.append(sa[j]); lid.append(-4)
     A = np.array(A); y = np.array(y); s = np.array(s)
     D = []
     LW = cfg.get("lam_w") or [1.0] * (nn - 2)   # per-row smoothing weight (row m is centered on node m+1); < 1 loosens
@@ -333,8 +438,9 @@ for bb in range(cfg.get("nboot", 100)):
         sel.append(np.array(idx, int))
     Ab, yb, sb, Db, _ = design(sel); boot.append(solve(Ab, yb, sb, Db))
 B = np.array(boot); out = dict(nodes=nodes.tolist(), stars={})
+mrow = lid >= -1                         # measurement rows only (the prior rows are in other units)
 print("joint: %d measurements, %d parameters (%d shared line offsets); rms %.4f -> %.4f dex" %
-      (len(y), npar, len(lines_all), np.std(y), np.std(res)))
+      (mrow.sum(), npar, len(lines_all), np.std(y[mrow]), np.std(res[mrow])))
 for k, b in enumerate(blocks):
     m0 = sum(len(bb["y"]) for bb in blocks[:k]); r = res[m0:m0 + len(b["y"])]; yk = y[m0:m0 + len(b["y"])]
     t = lay[k]["t"]; dT = x[t:t + nn]; eT = B[:, t:t + nn].std(0)

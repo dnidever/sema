@@ -2,7 +2,7 @@
 different subsets of the line list, to tell where a molecule dominates.
 usage: select_synth.py ROOT MODEL.mod VMICRO OUTDIR VARIANT [VARIANT ...]
 VARIANT: all (atoms + all molecules + TiO) | atoms (no molecules) | <MOL> (atoms + that molecule only), MOL one of
-TiO MgH CN C2 CH VO CaH OH CO. env REGSET=opt (default) | h (1.46-1.78 um; atoms from gfATO.19). Spectra are synthesized in 10 A chunks; OUTDIR/<VARIANT>.npz holds wave, F (normalized).
+TiO MgH CN C2 CH VO CaH OH CO. env REGSET=opt (default) | h (1.46-1.78 um; atoms from gfATO.19) | k (2.285-2.344 um, 12CO only). Spectra are synthesized in 10 A chunks; OUTDIR/<VARIANT>.npz holds wave, F (normalized).
 Line lists as in synth_windows.py (Gaia-ESO atoms within 3 A plus strong lines within 30 A and H within 60 A;
 gfMOLsun.20; ExoMol TiO), built once per chunk into OUTDIR/../lists/."""
 import sys, os, numpy as np
@@ -11,7 +11,8 @@ sys.path.insert(0, os.path.join(ROOT, "code"))
 from sema.linelist import GES_GAP, binary_atomic_lines, read_ges, synspec_atomic, molecular_lines, binary_molecular_lines
 from sema.synth import synth
 REGS = dict(opt=[(5100, 5220), (5440, 5470), (5840, 5870), (6150, 6200), (6640, 6680), (7050, 7160)],
-            h=[(14600, 17800)])                    # CRIRES+ H1559 + H1582
+            h=[(14600, 17800)],                    # CRIRES+ H1559 + H1582
+            k=[(22850, 23440)])                    # CRIRES+ K: 12CO 2-0 and 3-1 heads, blueward of the 13CO 2-0 head (23448 A)
 REG = REGS[os.environ.get("REGSET", "opt")]
 CODES = dict(TiO=822, MgH=112, CN=607, C2=606, CH=106, VO=823, CaH=120, OH=108, CO=608)
 GFATO = "/home/group/davidnidever/synspec/linelists_src/gfATO.19.11"   # atoms in the Gaia-ESO gap 6850-8480 A

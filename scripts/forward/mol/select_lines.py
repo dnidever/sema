@@ -14,8 +14,8 @@ from scipy.ndimage import gaussian_filter1d
 ROOT, SD, OUT = sys.argv[1:4]
 HALF, SEP, EXCL = 0.35, 0.75, 3.0
 PMIN_BEST, PMIN_ALL, EWMIN = float(os.environ.get('PBEST', 0.75)), 0.55, 8.0
-BAND = os.environ.get("BAND", "opt")            # opt | h (CRIRES+ H band: OH, CO, CN)
-if BAND == "h":
+BAND = os.environ.get("BAND", "opt")            # opt | h (CRIRES+ H band: OH, CO, CN) | k (CRIRES+ K band: CO)
+if BAND in ("h", "k"):                           # near-IR: same molecules and reference stars for H and K
     MOLS = dict(CO=608, OH=108, CN=607); PBEST = dict(CO=0.75, OH=0.75, CN=0.6)
     FW = dict(psiphe=7.0, alfcet=7.0, arcturus=7.0, epsind=4.5, epseri=4.5)
 else:
@@ -64,7 +64,7 @@ for s in stars:
     d["reg"] = reg; spec[s] = (g, d)
 # atomic windows to avoid (the main line list, +-2.5 A)
 L = pd.read_csv(os.path.join(ROOT, "data/linelists/sun_lines.csv")); L = L[L.tell_free]
-aw = L.wave_air.values if BAND == "opt" else np.array([-1e9])   # H band: no atomic windows yet
+aw = L.wave_air.values if BAND == "opt" else np.array([-1e9])   # near-IR: no atomic windows yet
 # molecular line lists (positions, Elow) for the Elow assignment
 ml = []
 for fn in sorted(glob.glob(os.path.join(SD, "lists", "c*.mol"))):
